@@ -155,7 +155,7 @@ details.parent label{display:block;font-weight:800;margin-top:12px}
 <nav id="nav">
   <button data-go="home"></button><button data-go="safe"></button><button data-go="color"></button><button data-go="stick"></button>
 </nav>
-<div class="intro" id="intro"><div><div id="introFF"></div><h2 id="introT"></h2><p id="introP" style="font-size:22px;font-weight:800;margin:0"></p><button class="go" id="goBtn"></button><p class="ver">版本 Version 12-18a</p></div></div>
+<div class="intro" id="intro"><div><div id="introFF"></div><h2 id="introT"></h2><p id="introP" style="font-size:22px;font-weight:800;margin:0"></p><button class="go" id="goBtn"></button><p class="ver">版本 Version 12-18b</p></div></div>
 <div id="modal" hidden><div class="box"><div class="art" id="mArt"></div><h3 id="mTitle"></h3><p id="mText"></p><div class="btns" id="mBtns"></div></div></div>
 <div id="kbq" hidden></div>
 <div id="toast" hidden></div>
@@ -419,7 +419,7 @@ function renderStick(){const r=rank(),nx=RANKS.find(x=>x.min>S.stars),pct=nx?Mat
 $('#s-stick').addEventListener('click',e=>{const s=e.target.closest('[data-k]'),v=e.target.closest('[data-v]');
  if(s){const k=STK.find(x=>x.id===s.dataset.k);SFX.tap();if(S.stk[k.id])say(k.zh+'贴纸！',k.en+' sticker!');else say('这张贴纸还没得到，快去出警吧！','You haven’t won this sticker yet. Let’s answer a call!');return}
  if(!v)return;
- if(v.dataset.v==='chk'){const a=ac();SFX.win();VX.last='';VX.err='';say('你好！我是消防员{n}！','Hi! I am Firefighter {n}!');$('#sndInfo').textContent='…';setTimeout(()=>{const o=$('#sndInfo');if(!o)return;o.textContent=`${L('音频','Audio')}: ${a?a.state:'none'} · ${L('录音','Clips')}: ${window.VOX?Object.keys(VOX.k).length:0} · ${VX.last==='clip'?L('自然人声 ✓','natural voice ✓'):VX.last==='device'?L('iPad 自带声音','iPad voice'):'—'}${VX.err?' · '+VX.err:''} · 12-18a`},2500);return}
+ if(v.dataset.v==='chk'){const a=ac();SFX.win();VX.last='';VX.err='';say('你好！我是消防员{n}！','Hi! I am Firefighter {n}!');$('#sndInfo').textContent='…';setTimeout(()=>{const o=$('#sndInfo');if(!o)return;o.textContent=`${L('音频','Audio')}: ${a?a.state:'none'} · ${L('录音','Clips')}: ${window.VOX?Object.keys(VOX.k).length:0} · ${VX.last==='clip'?L('自然人声 ✓','natural voice ✓'):VX.last==='device'?L('iPad 自带声音','iPad voice'):'—'}${VX.err?' · '+VX.err:''} · 12-18b`},2500);return}
  if(v.dataset.v==='reset'){modal({title:L('清空所有进度？','Reset all progress?'),btns:[{zh:'不要',en:'No'},{zh:'清空',en:'Reset',fn:()=>{S.stars=0;S.stk={};S.heard={};S.cols={};S.kb={seen:[],ok:0};S.mi=0;save();show('stick')}}]})}});
 $('#s-stick').addEventListener('change',e=>{const t=e.target;if(t.id==='vNat'){S.vnat=t.value==='1';save();vstop();say('你好！我是消防员{n}！','Hi! I am Firefighter {n}!')}if(t.id==='pGate'){S.gate=t.value==='1';save()}});
 
@@ -478,6 +478,6 @@ show('home');
 })();
 </script>
 <script src="vox/index.js?v=12182121"></script>
-<script src="games.js?v=20261218a"></script>
+<script src="games.js?v=20261218b"></script>
 </body>
 </html>

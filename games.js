@@ -117,7 +117,7 @@ function close(){F.hush();F.siren(false);F.water(false);G=null;M=null;cancelAnim
 $('#pX').addEventListener('click',()=>{SFX.tap();close()});
 function loop(now){raf=requestAnimationFrame(loop);let dt=Math.min(0.05,(now-last)/1000);last=now;if(!fit())return;
  if(F.isModal()||(window.KB&&KB.isOpen())||document.hidden)dt=0;
- if(G&&G.update){if(dt)G.update(dt);G.draw()}else{c.clearRect(0,0,W,H)}}
+ const g=G;if(g&&g.draw){if(dt&&g.update)g.update(dt);if(G===g)g.draw()}else c.clearRect(0,0,W,H)}
 function page(html,cls=''){G=null;pC.innerHTML='';pI.innerHTML='';pP.className='ppage '+cls;pP.innerHTML=html;pP.hidden=false}
 function canvasMode(title,ctl){pP.hidden=true;pP.className='ppage';pT.innerHTML=title;pC.innerHTML=ctl||'';pI.innerHTML=''}
 /* hold-style buttons: pointer events, so taps are instant on the iPad */
