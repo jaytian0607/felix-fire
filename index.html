@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Felix 小小消防员</title>
+<meta name="claude:search" content="A bilingual Chinese and English firefighter role-play game for a young child on a tablet. Felix answers emergency calls, puts on his gear, drives the fire truck, sprays water on fires, rescues a kitten with the ladder, learns fire safety, colors pictures and collects stickers.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#e63b2e">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff4e2;--card:#fff;--ink:#24304d;--mute:#6b7390;--line:#f1dcb8;--red:#e63b2e;--red2:#b82a20;--yel:#ffc83d;--blue:#3aa7e8;--green:#3cc47c;--f:"Baloo 2","ZCOOL KuaiLe","PingFang SC","Hiragino Sans GB",system-ui,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:18px/1.35 var(--f);overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;-webkit-user-select:none;user-select:none}
+button,canvas,svg{-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
+small{display:block;font-size:.62em;opacity:.75;font-weight:600}
+.ver{font-size:13px;opacity:.45;margin:12px 0 0}
+header{display:flex;align-items:center;gap:10px;padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));background:var(--red);color:#fff;box-shadow:0 4px 0 var(--red2)}
+.brand{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.brand .ffsvg{width:40px;height:56px}
+.brand h1{margin:0;font-size:clamp(18px,2.6vw,26px);line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;font-weight:800;font-size:18px;white-space:nowrap}
+.pill small{display:inline;font-size:12px;margin-left:4px}
+.seg{display:flex;background:rgba(0,0,0,.15);border-radius:999px;padding:3px}
+.seg button{min-width:44px;min-height:40px;border-radius:999px;font-size:15px;font-weight:800;padding:0 10px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--red)}
+.ib{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.15)}
+.ib svg{width:24px;height:24px}
+main{position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;overflow:auto;padding:14px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left));-webkit-overflow-scrolling:touch}
+.screen[hidden]{display:none}
+.wrap{max-width:1100px;margin:0 auto}
+h2.sec{margin:4px 0 10px;font-size:clamp(24px,3.4vw,34px);line-height:1.15}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#fff;border-top:3px solid var(--line)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:18px;font-weight:800;font-size:15px;line-height:1.1;min-height:64px;justify-content:center}
+nav button svg{width:30px;height:30px}
+nav button[aria-current=true]{background:#ffe3df;color:var(--red)}
+nav small{font-size:11px}
+/* home */
+.scene{position:relative;border-radius:28px;overflow:hidden;background:#bfe6ff;box-shadow:0 6px 0 var(--line)}
+.scene{height:min(54vw,44vh);background:linear-gradient(to bottom,#9fdcff 0,#e3f5ff 81.8%,#c9ccd6 81.8%,#c9ccd6 84.6%,#8d93a8 84.6%)}
+.scene>svg{display:block;width:100%;height:100%}
+.scene .hot{cursor:pointer}
+.alarm{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;margin:16px 0;min-height:96px;border-radius:28px;background:var(--red);color:#fff;font-size:clamp(26px,4vw,40px);font-weight:800;box-shadow:0 8px 0 var(--red2);line-height:1.1}
+.alarm:active{transform:translateY(5px);box-shadow:0 3px 0 var(--red2)}
+.alarm svg{width:64px;height:64px;animation:wob 1.2s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,190px),1fr));gap:14px}
+.tile{background:var(--card);border-radius:24px;padding:10px 10px 14px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;font-size:20px;line-height:1.1;box-shadow:0 5px 0 var(--line);text-align:center}
+.tile:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.tile .ic{width:100%;max-width:150px;aspect-ratio:1}
+.tile .ic svg{width:100%;height:100%}
+.tile.done{outline:4px solid var(--yel)}
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,230px),1fr));gap:14px}
+.card{background:var(--card);border-radius:24px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-weight:800;font-size:19px;line-height:1.2;box-shadow:0 5px 0 var(--line)}
+.card .ic{width:70%;aspect-ratio:1}
+.card .ic svg{width:100%;height:100%}
+.card.heard{outline:4px solid var(--green)}
+.card.say{animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.05)}}
+/* stickers */
+.rank{background:var(--card);border-radius:24px;padding:14px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 5px 0 var(--line);margin-bottom:14px}
+.rank .ffsvg{width:70px;height:98px;flex:none}
+.rank b{font-size:26px;display:block;line-height:1.1}
+.bar{height:16px;border-radius:9px;background:#f4e6cc;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--yel);border-radius:9px}
+.stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(30%,150px),1fr));gap:12px}
+.st{background:var(--card);border-radius:22px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:16px;line-height:1.1;text-align:center;box-shadow:0 4px 0 var(--line)}
+.st .ic{width:86%;aspect-ratio:1}
+.st .ic svg{width:100%;height:100%}
+.st.off .ic{filter:grayscale(1) brightness(1.35);opacity:.35}
+.st.off{color:var(--mute)}
+details.parent{background:var(--card);border-radius:22px;padding:12px 16px;margin-top:18px;box-shadow:0 4px 0 var(--line)}
+details.parent summary{font-weight:800;font-size:20px;min-height:44px;display:flex;align-items:center}
+details.parent label{display:block;font-weight:800;margin-top:12px}
+.prow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.prow select{font:inherit;font-size:17px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink);max-width:100%}
+.btn{min-height:52px;border-radius:999px;padding:0 20px;background:#ffe3df;color:var(--red);font-weight:800;font-size:18px;display:inline-flex;align-items:center;gap:8px}
+.btn.big{background:var(--green);color:#fff;font-size:22px;min-height:64px;padding:0 30px;box-shadow:0 6px 0 #25935b}
+.btn svg{width:24px;height:24px}
+/* coloring */
+.cpick{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px}
+.cpick button{flex:none;width:76px;height:76px;border-radius:20px;background:#fff;box-shadow:0 4px 0 var(--line);padding:6px}
+.cpick button[aria-pressed=true]{outline:4px solid var(--red)}
+.cpick svg{width:100%;height:100%}
+.cbox{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}
+.cpage{background:#fff;border-radius:24px;box-shadow:0 5px 0 var(--line);padding:10px;display:grid;place-items:center}
+.cpage svg{width:100%;max-height:calc(100vh - 390px);height:auto}
+.fz{stroke:#24304d;stroke-width:4;stroke-linejoin:round}
+.cpage .fz{cursor:pointer}
+.pal{display:grid;grid-template-columns:repeat(2,64px);gap:10px}
+.pal button{width:64px;height:64px;border-radius:50%;border:4px solid #fff;box-shadow:0 3px 0 var(--line)}
+.pal button[aria-pressed=true]{outline:5px solid var(--ink);transform:scale(1.08)}
+@media (max-aspect-ratio:1/1){.cbox{grid-template-columns:1fr}.pal{grid-template-columns:repeat(10,1fr);width:100%}.pal button{width:100%;height:auto;aspect-ratio:1}.cpage svg{max-height:calc(100vh - 470px)}}
+/* intro / modal / toast */
+.intro{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 35%,#ffe7c2,#ffcf8a);display:grid;place-items:center;text-align:center;padding:20px}
+.intro[hidden]{display:none}
+.intro .ffsvg{width:min(36vh,220px);height:auto;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.intro h2{font-size:clamp(32px,6vw,56px);margin:6px 0;color:var(--red);line-height:1.1}
+.go{min-height:84px;min-width:240px;border-radius:999px;background:var(--red);color:#fff;font-size:34px;font-weight:800;box-shadow:0 8px 0 var(--red2);margin-top:14px}
+#modal{position:fixed;inset:0;z-index:35;background:rgba(36,48,77,.55);display:grid;place-items:center;padding:16px}
+#modal[hidden]{display:none}
+#modal .box{background:#fff;border-radius:30px;padding:20px 22px;max-width:560px;width:100%;text-align:center;box-shadow:0 10px 0 var(--line);animation:pop .35s}
+#modal .art{width:min(180px,30vh);margin:0 auto}
+#modal .art svg,#modal .art img{width:100%;height:auto}
+#modal h3{margin:6px 0;font-size:clamp(24px,4vw,34px);line-height:1.15;color:var(--red)}
+#modal p{margin:6px 0 12px;font-size:20px;font-weight:700}
+#modal .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:45;background:var(--ink);color:#fff;padding:12px 22px;border-radius:999px;font-size:18px;font-weight:800;max-width:90vw;text-align:center}
+#toast[hidden]{display:none}
+.conf{position:fixed;top:-20px;width:12px;height:16px;z-index:46;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+/* quiz */
+#kbq{position:fixed;inset:0;z-index:34;background:radial-gradient(circle at 50% 30%,#fff1d6,#ffd28f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,24px);padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+#kbq[hidden]{display:none}
+#kbq .kh{display:flex;align-items:center;gap:14px;max-width:920px}
+#kbq .ka{width:clamp(70px,11vh,110px);flex:none}
+#kbq .ka .ffsvg{width:100%;height:auto}
+#kbq .kt{font-size:clamp(22px,3vw,32px);font-weight:800;line-height:1.25;margin:0}
+#kbq .kt em{display:block;font-style:normal;font-size:.6em;color:var(--red);margin-top:4px}
+#kbq .ksay{width:72px;height:72px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 4px 0 var(--line)}
+#kbq .ksay svg{width:36px;height:36px}
+#kbq .ko{display:flex;gap:clamp(12px,3vw,36px);justify-content:center;flex-wrap:wrap}
+#kbq .kc{width:clamp(140px,min(27vw,32vh),250px);aspect-ratio:1;border-radius:30px;background:#fff;border:6px solid transparent;display:grid;place-items:center;padding:10px;transition:transform .2s,opacity .3s,border-color .2s;box-shadow:0 6px 0 var(--line)}
+#kbq .kc svg{width:100%;height:100%}
+#kbq .kc.hl{border-color:var(--yel);transform:scale(1.08)}
+#kbq .kc.no{opacity:.15;pointer-events:none;transform:scale(.9)}
+#kbq .kc.ok{border-color:var(--green);transform:scale(1.12)}
+#kbq .kc.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+#kbq .kgo{width:104px;height:104px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;box-shadow:0 7px 0 #25935b}
+#kbq .kgo svg{width:52px;height:52px}
+#kbq .kgo[hidden]{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span id="brandFF"></span><h1 id="h1"></h1></div>
+  <div class="pill" id="stars"></div>
+  <div class="seg" id="langSeg" role="group" aria-label="Language"><button data-l="zh">中</button><button data-l="both">中+EN</button><button data-l="en">EN</button></div>
+  <button class="ib" id="snd" aria-label="Sound"></button>
+</header>
+<main>
+  <section id="s-home" class="screen"></section>
+  <section id="s-safe" class="screen" hidden></section>
+  <section id="s-color" class="screen" hidden></section>
+  <section id="s-stick" class="screen" hidden></section>
+</main>
+<nav id="nav">
+  <button data-go="home"></button><button data-go="safe"></button><button data-go="color"></button><button data-go="stick"></button>
+</nav>
+<div class="intro" id="intro"><div><div id="introFF"></div><h2 id="introT"></h2><p id="introP" style="font-size:22px;font-weight:800;margin:0"></p><button class="go" id="goBtn"></button><p class="ver">版本 Version 12-18a</p></div></div>
+<div id="modal" hidden><div class="box"><div class="art" id="mArt"></div><h3 id="mTitle"></h3><p id="mText"></p><div class="btns" id="mBtns"></div></div></div>
+<div id="kbq" hidden></div>
+<div id="toast" hidden></div>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const KEY='felixFire1';
+let S={lang:'both',sound:true,stars:0,stk:{},vnat:true,name:'Felix',heard:{},gate:true,mi:0,kb:{seen:[],ok:0},vrate:1};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nmS=s=>String(s).replaceAll('{n}',S.name||'Felix');
+const L=(zh,en)=>S.lang==='zh'?nmS(zh):S.lang==='en'?nmS(en):nmS(zh)+' '+nmS(en);
+const tx=(zh,en)=>S.lang==='zh'?esc(nmS(zh)):S.lang==='en'?esc(nmS(en)):`${esc(nmS(zh))}<small>${esc(nmS(en))}</small>`;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- sound ---------- */
+let AC=null;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}try{if(AC&&AC.state!=='running')AC.resume()}catch(e){}return AC}
+/* iPad: audio only starts inside a tap, so every tap resumes it and plays a silent blip (never set navigator.audioSession) */
+function unlockAudio(){const a=ac();if(!a)return;try{const b=a.createBuffer(1,1,22050),x=a.createBufferSource();x.buffer=b;x.connect(a.destination);x.start(0)}catch(e){}}
+['pointerdown','touchend','click','keydown'].forEach(t=>document.addEventListener(t,unlockAudio,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){siren(false);water(false)}else if(AC&&AC.state!=='running')try{AC.resume()}catch(e){}});
+function tone(f,d=0.15,type='sine',when=0,vol=0.16,f2){const a=ac();if(!a||!S.sound)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+when;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+0.05)}
+let NB=null;function noise(a){if(NB)return NB;const n=a.sampleRate,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return NB=b}
+const SFX={tap:()=>tone(660,0.08,'triangle',0,0.1),ding:()=>{tone(880,0.15);tone(1320,0.3,'sine',0.1)},
+ win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,0.35,'triangle',i*0.12)),no:()=>{tone(300,0.15,'square',0,0.05);tone(220,0.22,'square',0.15,0.05)},
+ horn:()=>{tone(330,0.28,'square',0,0.07);tone(415,0.28,'square',0,0.05);tone(330,0.3,'square',0.36,0.07);tone(415,0.3,'square',0.36,0.05)},
+ bell:()=>{for(let i=0;i<10;i++)tone(i%2?1320:1480,0.09,'triangle',i*0.09,0.12)},
+ bark:()=>{tone(520,0.09,'sawtooth',0,0.06,300);tone(560,0.1,'sawtooth',0.18,0.06,320)},
+ meow:()=>tone(700,0.45,'sine',0,0.12,1100),
+ crash:()=>{const a=ac();if(!a||!S.sound)return;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime;s.buffer=noise(a);f.type='lowpass';f.frequency.value=900;g.gain.setValueAtTime(0.5,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);s.connect(f).connect(g).connect(a.destination);s.start(t);s.stop(t+0.45)},
+ coin:()=>{tone(988,0.08,'square',0,0.05);tone(1319,0.18,'square',0.07,0.05)},
+ hiss:()=>{const a=ac();if(!a||!S.sound)return;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime;s.buffer=noise(a);f.type='highpass';f.frequency.value=3000;g.gain.setValueAtTime(0.2,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.6);s.connect(f).connect(g).connect(a.destination);s.start(t);s.stop(t+0.65)}};
+let SIR=null;
+function siren(on){const a=ac();if(!a)return;if(on&&!SIR&&S.sound){const o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter(),t=a.currentTime;o.type='sawtooth';f.type='lowpass';f.frequency.value=1700;g.gain.setValueAtTime(0.0001,t);g.gain.setTargetAtTime(0.05,t,0.05);for(let i=0;i<60;i++)o.frequency.setValueAtTime(i%2?700:960,t+i*0.42);o.connect(f).connect(g).connect(a.destination);o.start(t);o.stop(t+25);SIR={o,g}}
+ else if(!on&&SIR){const s=SIR;SIR=null;s.g.gain.setTargetAtTime(0.0001,a.currentTime,0.06);setTimeout(()=>{try{s.o.stop()}catch(e){}},400)}}
+let WAT=null;
+function water(on,foam){const a=ac();if(!a)return;if(on&&!WAT&&S.sound){const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=noise(a);s.loop=true;f.type='bandpass';f.frequency.value=foam?2600:1200;f.Q.value=0.7;g.gain.setValueAtTime(0.0001,a.currentTime);g.gain.setTargetAtTime(0.12,a.currentTime,0.05);s.connect(f).connect(g).connect(a.destination);s.start();WAT={s,g}}
+ else if(!on&&WAT){const w=WAT;WAT=null;w.g.gain.setTargetAtTime(0.0001,a.currentTime,0.05);setTimeout(()=>{try{w.s.stop()}catch(e){}},300)}}
+
+/* ---------- speech: natural recorded voices (vox/) with the iPad voice as fallback ---------- */
+const SY=window.speechSynthesis;let VO=[];
+const lv=()=>{try{VO=SY.getVoices()}catch(e){}};if(SY){lv();try{SY.onvoiceschanged=lv}catch(e){}}
+/* rank voices: natural / premium / enhanced first, never the novelty or robotic ones */
+const VBAD=/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|eddy|flo\b|grandma|grandpa|reed|rocko|sandy|shelley|novelty|compact/i;
+const vlang=v=>v.lang.replace('_','-').toLowerCase();
+function vscore(v,l){const lo=l.toLowerCase(),n=vlang(v),nm=v.name;let s=0;if(n===lo)s=50;else if(lo==='zh-cn'&&(n==='zh-hans'||n==='cmn-cn'))s=48;else if(n.slice(0,2)===lo.slice(0,2))s=lo==='zh-cn'&&/tw|hk/.test(n)?8:22;else return -1;
+ if(VBAD.test(nm))s-=45;if(/premium|高级|高級|優質/i.test(nm))s+=34;if(/enhanced|增强|增強|improved/i.test(nm))s+=24;if(/natural|neural/i.test(nm))s+=30;if(/google/i.test(nm))s+=16;
+ if(lo==='zh-cn'&&/xiaoyi|xiaoxiao|yunxi|lili|tingting|yu-?shu|lilian|婷婷|莉莉/i.test(nm))s+=10;if(lo==='en-us'&&/\bana\b|ava|zoe|aria|jenny|samantha|allison|nicky|evan/i.test(nm))s+=8;if(lo==='en-us'&&/\bana\b|xiaoyi/i.test(nm))s+=6;return s}
+function vlist(l){return VO.map(v=>[v,vscore(v,l)]).filter(x=>x[1]>=0).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+function voice(l){const k=l==='zh-CN'?'vzh':'ven',want=S[k];if(want){const v=VO.find(x=>x.name===want);if(v)return v}return vlist(l)[0]}
+function utter(t,l){const u=new SpeechSynthesisUtterance(nmS(t));u.lang=l;const v=voice(l);if(v)u.voice=v;const nat=v&&/premium|enhanced|natural|neural|google|高级|增强/i.test(v.name);u.rate=(l==='zh-CN'?0.95:0.92)*(S.vrate||1);u.pitch=nat?1.05:1.12;return u}
+function speak1(t,l,queue){if(!SY)return;try{if(!queue)SY.cancel();SY.speak(utter(t,l))}catch(e){}}
+/* Natural voice: every line the game says is pre-recorded with child-friendly neural voices (vox/).
+   Lines are split into sentences and each sentence is looked up by a hash; anything not recorded
+   (for example a custom name or a score) falls back to the iPad's own voice. */
+const VX={last:'',err:'',q:[],busy:false,src:null,buf:new Map(),pk:new Map(),gen:0},VEND='。！？!?…';
+function vseg(t){t=nmS(String(t)).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();const out=[];let b='';for(let i=0;i<t.length;i++){const ch=t[i];b+=ch;if(VEND.includes(ch)){while(i+1<t.length&&VEND.includes(t[i+1]))b+=t[++i];out.push(b);b=''}else if(ch==='.'&&t[i+1]===' '){out.push(b);b=''}}out.push(b);return out.map(x=>x.trim()).filter(x=>x&&/[A-Za-z0-9\u4e00-\u9fff]/.test(x))}
+function vkey(l,p){let h=0x811c9dc5;const x=l+'|'+p;for(let i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return('0000000'+h.toString(16)).slice(-8)}
+const vrec=it=>S.vnat!==false&&window.VOX&&VOX.k[vkey(it.l,it.t)];
+async function vbytes(e){const url='vox/'+VOX.p[e[0]]+(VOX.v?'?v='+VOX.v:''),off=e[1],len=e[2];let full=VX.pk.get(url);
+ if(!full){const r=await fetch(url,{headers:{Range:`bytes=${off}-${off+len-1}`}});if(r.status===206)return r.arrayBuffer();if(!r.ok)throw new Error('vox');full=r.arrayBuffer();VX.pk.set(url,full)}
+ return (await full).slice(off,off+len)}
+async function vclip(k){if(VX.buf.has(k))return VX.buf.get(k);const a=ac(),ab=await vbytes(VOX.k[k]);const buf=await new Promise((res,rej)=>a.decodeAudioData(ab,res,rej));VX.buf.set(k,buf);if(VX.buf.size>250)VX.buf.delete(VX.buf.keys().next().value);return buf}
+function vstop(){VX.gen++;VX.q=[];VX.busy=false;if(VX.src){try{VX.src.onended=null;VX.src.stop()}catch(e){}VX.src=null}try{SY&&SY.cancel()}catch(e){}}
+function vnext(){const g=VX.gen,it=VX.q.shift();if(!it){VX.busy=false;return}VX.busy=true;if(it.fn){try{it.fn()}catch(e){}if(g===VX.gen)vnext();return}const a=ac();
+ if(!vrec(it)||!a){vdev(it,g);return}
+ if(a.state!=='running'){let ok=false;const t=setTimeout(()=>{if(!ok&&g===VX.gen){ok=true;vdev(it,g)}},1800);try{a.resume().then(()=>{if(ok||g!==VX.gen)return;ok=true;clearTimeout(t);VX.q.unshift(it);vnext()})}catch(e){}return}
+ vclip(vkey(it.l,it.t)).then(buf=>{if(g!==VX.gen)return;const s=a.createBufferSource();s.buffer=buf;s.connect(a.destination);s.onended=()=>{if(g===VX.gen){VX.src=null;vnext()}};VX.src=s;s.start();VX.last='clip'}).catch(e=>{VX.err=String(e&&e.message||e).slice(0,80);if(g===VX.gen)vdev(it,g)})}
+function vdev(it,g){VX.last='device';if(!SY){vnext();return}let t=it.t;while(VX.q.length&&VX.q[0].l===it.l&&!VX.q[0].fn&&!vrec(VX.q[0]))t+=' '+VX.q.shift().t;
+ let done=false,to=0;const fin=()=>{if(done||g!==VX.gen)return;done=true;clearTimeout(to);vnext()};
+ try{const u=utter(t,it.l==='zh'?'zh-CN':'en-US');u.onend=fin;u.onerror=fin;to=setTimeout(fin,2500+t.length*(it.l==='zh'?420:120));SY.speak(u)}catch(e){fin()}}
+function say(zh,en,queue){if(!S.sound)return;try{if(!queue)vstop();if(S.lang!=='en'&&zh)for(const t of vseg(zh))VX.q.push({l:'zh',t});if(S.lang!=='zh'&&en)for(const t of vseg(en))VX.q.push({l:'en',t});if(!VX.busy)vnext()}catch(e){}}
+function cue(fn){if(!S.sound){fn();return}VX.q.push({fn});if(!VX.busy)vnext()}
+
+/* ---------- Felix the firefighter (his own face in the helmet) ---------- */
+let fN=0;
+function ff(g={},mood='smile',attrs=''){const all=g===true,G=k=>all||g[k],u='ff'+(++fN),src=S.photo||`img/face-${mood}.jpg`,st='#f4e04d';
+ return `<svg class="ffsvg" ${attrs} viewBox="0 0 120 170"><defs><clipPath id="${u}"><circle cx="60" cy="58" r="22"/></clipPath></defs>
+${G('tank')?'<rect x="78" y="80" width="18" height="44" rx="8" fill="#c9ccd6" stroke="#8a8fa0" stroke-width="2"/><rect x="82" y="74" width="10" height="8" rx="2" fill="#555"/>':''}
+${G('pants')?`<path d="M40 112h40l-1 36H64l-4-24-4 24H41z" fill="#d6ad55"/><rect x="41" y="134" width="15" height="5" fill="${st}"/><rect x="64" y="134" width="15" height="5" fill="${st}"/>`:'<path d="M41 110h38l-1 16H42z" fill="#3d5afe"/><rect x="45" y="124" width="11" height="25" rx="5" fill="#f3c9a4"/><rect x="64" y="124" width="11" height="25" rx="5" fill="#f3c9a4"/>'}
+${G('boots')?`<path d="M39 144h20v16H32q0-10 7-16zM61 144h20q7 6 7 16H61z" fill="#2a2a33"/><rect x="39" y="149" width="20" height="4" fill="${st}"/><rect x="61" y="149" width="20" height="4" fill="${st}"/>`:'<ellipse cx="50" cy="156" rx="11" ry="5" fill="#fff" stroke="#ccc"/><ellipse cx="70" cy="156" rx="11" ry="5" fill="#fff" stroke="#ccc"/>'}
+${G('jacket')?`<path d="M35 82q25-11 50 0l4 34H31z" fill="#d6ad55"/><rect x="32" y="102" width="56" height="6" fill="${st}"/><rect x="57" y="80" width="6" height="36" fill="#b68e38"/><path d="M36 84l-13 25 9 5 11-20zM84 84l13 25-9 5-11-20z" fill="#d6ad55"/><path d="M26 102l7 4M94 102l-7 4" stroke="${st}" stroke-width="5"/>`:'<path d="M37 82q23-9 46 0l3 32H34z" fill="#ff8a3d"/><path d="M38 84l-12 23 8 4 10-19zM82 84l12 23-8 4-10-19z" fill="#ff8a3d"/>'}
+${G('gloves')?'<circle cx="26" cy="112" r="7.5" fill="#e6b800" stroke="#b08a00" stroke-width="2"/><circle cx="94" cy="112" r="7.5" fill="#e6b800" stroke="#b08a00" stroke-width="2"/>':'<circle cx="27" cy="110" r="6" fill="#f3c9a4"/><circle cx="93" cy="110" r="6" fill="#f3c9a4"/>'}
+<circle cx="60" cy="58" r="24" fill="#f3c9a4"/><image href="${src}" x="36" y="34" width="48" height="48" preserveAspectRatio="xMidYMid slice" clip-path="url(#${u})"/>
+${G('helmet')?'<path d="M30 40q2-30 30-31 28 1 30 31z" fill="#e63b2e"/><path d="M23 40h74q3 6-4 8H27q-7-2-4-8z" fill="#b82a20"/><path d="M54 11h12l-1 27h-10z" fill="#ffc83d"/><path d="M53 20l7-5 7 5v9l-7 4-7-4z" fill="#ffc83d" stroke="#b82a20" stroke-width="2"/>':''}
+</svg>`}
+
+/* ---------- original pictures ---------- */
+const BGc=c=>`<circle cx="60" cy="60" r="58" fill="${c}"/>`;
+const ART={
+ firetruck:`<svg viewBox="0 0 120 120">${BGc('#ffe9c7')}<rect x="12" y="48" width="64" height="34" rx="4" fill="#e63b2e"/><path d="M76 54h16l14 16v12H76z" fill="#e63b2e"/><path d="M80 58h11l9 12H80z" fill="#bfe6ff"/><rect x="16" y="38" width="58" height="6" rx="2" fill="#c9ccd6"/><path d="M24 38v6M34 38v6M44 38v6M54 38v6M64 38v6" stroke="#c9ccd6" stroke-width="3"/><rect x="12" y="68" width="94" height="5" fill="#ffc83d"/><rect x="82" y="48" width="9" height="5" rx="2" fill="#3aa7e8"/><circle cx="32" cy="84" r="10" fill="#2a2a3a"/><circle cx="88" cy="84" r="10" fill="#2a2a3a"/><circle cx="32" cy="84" r="4" fill="#ccc"/><circle cx="88" cy="84" r="4" fill="#ccc"/></svg>`,
+ bus:`<svg viewBox="0 0 120 120">${BGc('#dff1ff')}<rect x="12" y="40" width="96" height="42" rx="8" fill="#ffc83d"/><g fill="#bfe6ff"><rect x="18" y="46" width="16" height="14" rx="2"/><rect x="38" y="46" width="16" height="14" rx="2"/><rect x="58" y="46" width="16" height="14" rx="2"/><rect x="78" y="46" width="24" height="14" rx="2"/></g><rect x="12" y="68" width="96" height="4" fill="#24304d"/><circle cx="32" cy="84" r="9" fill="#2a2a3a"/><circle cx="88" cy="84" r="9" fill="#2a2a3a"/></svg>`,
+ ambulance:`<svg viewBox="0 0 120 120">${BGc('#e8f6ef')}<rect x="12" y="44" width="66" height="38" rx="5" fill="#fff" stroke="#c9ccd6" stroke-width="2"/><path d="M78 52h14l14 16v14H78z" fill="#fff" stroke="#c9ccd6" stroke-width="2"/><path d="M82 56h9l10 12H82z" fill="#bfe6ff"/><path d="M38 54h10v8h8v10h-8v8H38v-8h-8V62h8z" fill="#e63b2e"/><rect x="12" y="74" width="94" height="4" fill="#e63b2e"/><rect x="40" y="36" width="12" height="7" rx="2" fill="#3aa7e8"/><circle cx="32" cy="84" r="9" fill="#2a2a3a"/><circle cx="90" cy="84" r="9" fill="#2a2a3a"/></svg>`,
+ policecar:`<svg viewBox="0 0 120 120">${BGc('#e4ecff')}<path d="M14 72V60l14-18h50l18 18h10v12z" fill="#fff" stroke="#c9ccd6" stroke-width="2"/><rect x="14" y="62" width="92" height="10" fill="#2850c8"/><path d="M34 46h16v12H26zM56 46h16l12 12H56z" fill="#bfe6ff"/><rect x="48" y="34" width="10" height="7" rx="2" fill="#e63b2e"/><rect x="58" y="34" width="10" height="7" rx="2" fill="#3aa7e8"/><circle cx="34" cy="76" r="9" fill="#2a2a3a"/><circle cx="86" cy="76" r="9" fill="#2a2a3a"/></svg>`,
+ hose:`<svg viewBox="0 0 120 120">${BGc('#dff1ff')}<g fill="none" stroke="#e63b2e" stroke-width="9"><circle cx="46" cy="70" r="22"/><circle cx="46" cy="70" r="10"/></g><path d="M58 52l18-16" stroke="#e63b2e" stroke-width="9" stroke-linecap="round"/><path d="M72 34l12-10 6 7-11 11z" fill="#9aa1b5"/><g fill="#3aa7e8"><circle cx="94" cy="22" r="4"/><circle cx="102" cy="30" r="3.5"/><circle cx="98" cy="14" r="3"/><circle cx="106" cy="20" r="3"/></g></svg>`,
+ juice:`<svg viewBox="0 0 120 120">${BGc('#fff0d6')}<rect x="38" y="40" width="40" height="56" rx="6" fill="#ff9a2a"/><rect x="38" y="56" width="40" height="22" fill="#fff"/><circle cx="58" cy="67" r="8" fill="#ff9a2a"/><path d="M66 40l8-22h6" stroke="#3aa7e8" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`,
+ balloon:`<svg viewBox="0 0 120 120">${BGc('#e4ecff')}<ellipse cx="60" cy="46" rx="24" ry="28" fill="#ff5a7a"/><path d="M56 74h8l-4 6z" fill="#ff5a7a"/><path d="M60 80q-8 12 0 22t0 14" stroke="#24304d" stroke-width="2.5" fill="none"/><ellipse cx="51" cy="36" rx="6" ry="9" fill="#fff" opacity=".5"/></svg>`,
+ helmet:`<svg viewBox="0 0 120 120">${BGc('#fff0d6')}<path d="M24 70q2-46 36-48 34 2 36 48z" fill="#e63b2e"/><path d="M14 70h92q4 8-6 12H20q-10-4-6-12z" fill="#b82a20"/><path d="M52 24h16l-2 44H54z" fill="#ffc83d"/><path d="M50 40l10-8 10 8v14l-10 6-10-6z" fill="#ffc83d" stroke="#b82a20" stroke-width="3"/></svg>`,
+ crown:`<svg viewBox="0 0 120 120">${BGc('#f3e8ff')}<path d="M22 84l-6-46 24 18 20-28 20 28 24-18-6 46z" fill="#ffc83d" stroke="#d9a300" stroke-width="3"/><circle cx="60" cy="66" r="7" fill="#e63b2e"/><circle cx="36" cy="70" r="5" fill="#3aa7e8"/><circle cx="84" cy="70" r="5" fill="#3cc47c"/></svg>`,
+ chefhat:`<svg viewBox="0 0 120 120">${BGc('#e8f6ef')}<path d="M38 74V60q-16-4-12-20 6-14 20-8 6-14 20-10 14 0 18 12 16-2 18 12 0 14-14 14v14z" fill="#fff" stroke="#c9ccd6" stroke-width="3"/><rect x="38" y="74" width="46" height="16" rx="3" fill="#fff" stroke="#c9ccd6" stroke-width="3"/></svg>`,
+ phone000:`<svg viewBox="0 0 120 120">${BGc('#ffe3df')}<rect x="36" y="14" width="48" height="92" rx="10" fill="#24304d"/><rect x="41" y="24" width="38" height="66" rx="4" fill="#fff"/><text x="60" y="64" text-anchor="middle" font-size="22" font-weight="800" fill="#e63b2e" font-family="Arial,sans-serif">000</text><circle cx="60" cy="98" r="4" fill="#5a6585"/></svg>`,
+ icecream:`<svg viewBox="0 0 120 120">${BGc('#fff0d6')}<path d="M44 58h32l-16 50z" fill="#e2a45a"/><path d="M48 66h24M52 78h16" stroke="#c4843c" stroke-width="3"/><circle cx="50" cy="50" r="14" fill="#ff9ac0"/><circle cx="70" cy="50" r="14" fill="#fff3c4"/><circle cx="60" cy="36" r="14" fill="#a5e0ff"/></svg>`,
+ ball:`<svg viewBox="0 0 120 120">${BGc('#e4ecff')}<circle cx="60" cy="62" r="34" fill="#fff"/><path d="M60 28a34 34 0 0 1 30 18L60 62z" fill="#e63b2e"/><path d="M90 78a34 34 0 0 1-30 18V62z" fill="#3aa7e8"/><path d="M30 78a34 34 0 0 1 0-32l30 16z" fill="#ffc83d"/><circle cx="60" cy="62" r="34" fill="none" stroke="#c9ccd6" stroke-width="2"/></svg>`,
+ exit:`<svg viewBox="0 0 120 120">${BGc('#e1f7ea')}<rect x="14" y="26" width="92" height="68" rx="8" fill="#1f9d55"/><rect x="72" y="34" width="26" height="52" fill="#fff"/><circle cx="44" cy="40" r="7" fill="#fff"/><path d="M42 48l-10 14 6 4 8-8 4 10-12 14 6 4 14-16-4-14 8 8h10v-6h-8z" fill="#fff"/></svg>`,
+ bed:`<svg viewBox="0 0 120 120">${BGc('#e4ecff')}<rect x="16" y="44" width="10" height="50" rx="3" fill="#a06a3c"/><rect x="94" y="60" width="10" height="34" rx="3" fill="#a06a3c"/><rect x="20" y="64" width="80" height="18" rx="4" fill="#3aa7e8"/><rect x="28" y="54" width="24" height="12" rx="6" fill="#fff"/></svg>`,
+ blocks:`<svg viewBox="0 0 120 120">${BGc('#fff0d6')}<rect x="20" y="62" width="30" height="30" rx="4" fill="#e63b2e"/><rect x="52" y="62" width="30" height="30" rx="4" fill="#3aa7e8"/><rect x="36" y="30" width="30" height="30" rx="4" fill="#ffc83d"/><text x="35" y="84" font-size="18" font-weight="800" fill="#fff" text-anchor="middle" font-family="Arial">A</text><text x="67" y="84" font-size="18" font-weight="800" fill="#fff" text-anchor="middle" font-family="Arial">B</text><text x="51" y="52" font-size="18" font-weight="800" fill="#fff" text-anchor="middle" font-family="Arial">C</text></svg>`,
+ stopdrop:`<svg viewBox="0 0 120 120">${BGc('#fff0d6')}<rect x="10" y="88" width="100" height="6" rx="3" fill="#7bc86c"/><circle cx="30" cy="76" r="10" fill="#f3c9a4"/><rect x="40" y="70" width="44" height="14" rx="7" fill="#ff8a3d"/><rect x="84" y="72" width="22" height="9" rx="4" fill="#3d5afe"/><path d="M40 50a24 24 0 0 1 40 0" fill="none" stroke="#e63b2e" stroke-width="4"/><path d="M78 44l4 8-9 0z" fill="#e63b2e"/><path d="M80 104a24 24 0 0 1-40 0" fill="none" stroke="#e63b2e" stroke-width="4"/></svg>`,
+ runaround:`<svg viewBox="0 0 120 120">${BGc('#f1f1f6')}<circle cx="62" cy="30" r="11" fill="#f3c9a4"/><path d="M52 44h20l4 30H50z" fill="#ff8a3d"/><path d="M52 50l-16 14M72 50l16-12M56 74l-10 26M68 74l14 24" stroke="#ff8a3d" stroke-width="8" stroke-linecap="round"/><path d="M14 40h16M10 54h18M14 68h14" stroke="#9aa1b5" stroke-width="4" stroke-linecap="round"/></svg>`,
+ grownup:`<svg viewBox="0 0 120 120">${BGc('#e4ecff')}<circle cx="60" cy="24" r="12" fill="#f3c9a4"/><path d="M48 18q12-14 24 0" fill="#6b4a2e"/><path d="M44 40h32l4 40H40z" fill="#3cc47c"/><rect x="46" y="80" width="11" height="30" rx="5" fill="#24304d"/><rect x="63" y="80" width="11" height="30" rx="5" fill="#24304d"/><path d="M44 44l-10 30M76 44l10 30" stroke="#3cc47c" stroke-width="9" stroke-linecap="round"/></svg>`,
+ baby:`<svg viewBox="0 0 120 120">${BGc('#fff0d6')}<circle cx="60" cy="50" r="20" fill="#f3c9a4"/><circle cx="53" cy="48" r="2.5" fill="#24304d"/><circle cx="67" cy="48" r="2.5" fill="#24304d"/><path d="M54 58q6 5 12 0" stroke="#24304d" stroke-width="2.5" fill="none"/><path d="M44 72h32q6 20-2 30H46q-8-10-2-30z" fill="#ffb3c7"/><path d="M60 30q4-8 8-4" stroke="#6b4a2e" stroke-width="3" fill="none"/></svg>`,
+ crawl:`<svg viewBox="0 0 120 120">${BGc('#f1f1f6')}<path d="M6 20q14-10 28 0t28 0 28 0 28 0v24q-14 8-28 0t-28 0-28 0-28 0z" fill="#9aa1b5" opacity=".8"/><rect x="8" y="96" width="104" height="5" fill="#c9a77a"/><circle cx="34" cy="74" r="10" fill="#f3c9a4"/><rect x="42" y="70" width="40" height="14" rx="7" fill="#ff8a3d"/><path d="M48 82l-4 14M76 82l6 14" stroke="#ff8a3d" stroke-width="7" stroke-linecap="round"/><path d="M90 70l14 0M98 62l8 8-8 8" stroke="#1f9d55" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`,
+ standup:`<svg viewBox="0 0 120 120">${BGc('#f1f1f6')}<path d="M6 20q14-10 28 0t28 0 28 0 28 0v30q-14 8-28 0t-28 0-28 0-28 0z" fill="#6b7390" opacity=".9"/><circle cx="60" cy="36" r="11" fill="#f3c9a4" opacity=".55"/><path d="M48 50h24l4 34H44z" fill="#ff8a3d"/><rect x="48" y="84" width="10" height="22" rx="5" fill="#3d5afe"/><rect x="62" y="84" width="10" height="22" rx="5" fill="#3d5afe"/></svg>`,
+ hydrant:`<svg viewBox="0 0 120 120">${BGc('#fff0d6')}<rect x="40" y="38" width="40" height="58" rx="6" fill="#e63b2e"/><path d="M38 38q22-24 44 0z" fill="#e63b2e"/><rect x="56" y="16" width="8" height="10" rx="2" fill="#b82a20"/><rect x="26" y="54" width="14" height="14" rx="3" fill="#b82a20"/><rect x="80" y="54" width="14" height="14" rx="3" fill="#b82a20"/><circle cx="60" cy="62" r="7" fill="#ffc83d"/><rect x="34" y="94" width="52" height="8" rx="3" fill="#b82a20"/></svg>`,
+ mailbox:`<svg viewBox="0 0 120 120">${BGc('#e4ecff')}<path d="M30 54q0-24 30-24t30 24v22H30z" fill="#2850c8"/><rect x="56" y="76" width="8" height="30" fill="#6b7390"/><rect x="42" y="48" width="36" height="6" rx="3" fill="#24304d"/><rect x="86" y="40" width="4" height="22" fill="#e63b2e"/><rect x="86" y="40" width="14" height="9" fill="#e63b2e"/></svg>`,
+ bin:`<svg viewBox="0 0 120 120">${BGc('#e1f7ea')}<path d="M34 40h52l-6 62H40z" fill="#1f9d55"/><rect x="30" y="32" width="60" height="10" rx="3" fill="#178046"/><circle cx="44" cy="104" r="6" fill="#24304d"/><circle cx="76" cy="104" r="6" fill="#24304d"/><path d="M52 56v34M68 56v34" stroke="#178046" stroke-width="4"/></svg>`,
+ candle:`<svg viewBox="0 0 120 120">${BGc('#fff0d6')}<rect x="48" y="52" width="24" height="50" rx="4" fill="#fff3c4" stroke="#e8d38a" stroke-width="2"/><path d="M60 50v-6" stroke="#24304d" stroke-width="3"/><path d="M60 16q14 16 0 28-14-12 0-28z" fill="#ff9a2a"/><path d="M60 26q7 9 0 16-7-7 0-16z" fill="#ffe066"/></svg>`,
+ teddy:`<svg viewBox="0 0 120 120">${BGc('#fff0d6')}<circle cx="40" cy="30" r="10" fill="#b07a4a"/><circle cx="80" cy="30" r="10" fill="#b07a4a"/><circle cx="60" cy="44" r="22" fill="#c48b57"/><ellipse cx="60" cy="52" rx="10" ry="7" fill="#f0d2ae"/><circle cx="52" cy="40" r="3" fill="#24304d"/><circle cx="68" cy="40" r="3" fill="#24304d"/><circle cx="60" cy="50" r="3" fill="#24304d"/><ellipse cx="60" cy="88" rx="24" ry="22" fill="#c48b57"/><ellipse cx="60" cy="90" rx="12" ry="12" fill="#f0d2ae"/></svg>`,
+ book:`<svg viewBox="0 0 120 120">${BGc('#e4ecff')}<path d="M20 34q20-8 40 2v62q-20-10-40-2z" fill="#3aa7e8"/><path d="M100 34q-20-8-40 2v62q20-10 40-2z" fill="#5bc0ff"/><path d="M28 46q12-4 24 2M28 58q12-4 24 2M68 48q12-6 24-2M68 60q12-6 24-2" stroke="#fff" stroke-width="3" fill="none"/></svg>`,
+ smokealarm:`<svg viewBox="0 0 120 120">${BGc('#f1f1f6')}<rect x="10" y="14" width="100" height="10" fill="#d8dae3"/><ellipse cx="60" cy="38" rx="30" ry="14" fill="#fff" stroke="#c9ccd6" stroke-width="3"/><circle cx="60" cy="38" r="4" fill="#e63b2e"/><path d="M40 64q20 12 40 0M32 76q28 18 56 0M24 88q36 24 72 0" stroke="#e63b2e" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+ clock:`<svg viewBox="0 0 120 120">${BGc('#e4ecff')}<circle cx="60" cy="60" r="34" fill="#fff" stroke="#3aa7e8" stroke-width="6"/><path d="M60 60V38M60 60l16 8" stroke="#24304d" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="60" r="4" fill="#e63b2e"/></svg>`,
+ ladder:`<svg viewBox="0 0 120 120">${BGc('#fff0d6')}<path d="M40 108L52 12M80 108L68 12" stroke="#9aa1b5" stroke-width="7" stroke-linecap="round"/><path d="M50 26h22M47 46h28M44 66h33M42 86h38" stroke="#9aa1b5" stroke-width="5"/></svg>`,
+ slide:`<svg viewBox="0 0 120 120">${BGc('#e1f7ea')}<path d="M24 100V34M40 100V34" stroke="#3aa7e8" stroke-width="5"/><path d="M24 44h16M24 60h16M24 76h16" stroke="#3aa7e8" stroke-width="4"/><path d="M40 34q12 0 26 30t40 36" stroke="#ffc83d" stroke-width="12" fill="none" stroke-linecap="round"/></svg>`,
+ extinguisher:`<svg viewBox="0 0 120 120">${BGc('#fff0d6')}<rect x="42" y="36" width="34" height="68" rx="12" fill="#e63b2e"/><rect x="46" y="58" width="26" height="22" rx="3" fill="#fff"/><rect x="54" y="24" width="10" height="14" fill="#24304d"/><path d="M50 26h28l6-6" stroke="#24304d" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M64 30q22 4 20 34" stroke="#24304d" stroke-width="5" fill="none"/></svg>`,
+ station:`<svg viewBox="0 0 120 120">${BGc('#dff1ff')}<rect x="18" y="36" width="84" height="66" fill="#c8402f"/><path d="M12 38l48-22 48 22z" fill="#9c2f22"/><rect x="30" y="58" width="28" height="44" rx="4" fill="#fff"/><rect x="62" y="58" width="28" height="44" rx="4" fill="#fff"/><path d="M30 68h28M30 78h28M30 88h28M62 68h28M62 78h28M62 88h28" stroke="#d8dae3" stroke-width="2"/><rect x="40" y="40" width="40" height="12" rx="3" fill="#ffc83d"/></svg>`,
+ school:`<svg viewBox="0 0 120 120">${BGc('#e1f7ea')}<rect x="20" y="48" width="80" height="54" fill="#ffd28f"/><path d="M14 50l46-28 46 28z" fill="#3aa7e8"/><rect x="52" y="74" width="16" height="28" fill="#a06a3c"/><g fill="#bfe6ff"><rect x="28" y="60" width="16" height="14"/><rect x="76" y="60" width="16" height="14"/></g><circle cx="60" cy="40" r="6" fill="#ffc83d"/></svg>`,
+ airtank:`<svg viewBox="0 0 120 120">${BGc('#e4ecff')}<rect x="44" y="30" width="32" height="74" rx="14" fill="#c9ccd6" stroke="#8a8fa0" stroke-width="3"/><rect x="52" y="18" width="16" height="14" rx="3" fill="#555"/><path d="M68 24q26 0 24 34" stroke="#24304d" stroke-width="4" fill="none"/><ellipse cx="92" cy="66" rx="12" ry="10" fill="#24304d"/><rect x="48" y="60" width="24" height="5" fill="#f4e04d"/></svg>`,
+ meeting:`<svg viewBox="0 0 120 120">${BGc('#dff1ff')}<rect x="8" y="94" width="104" height="18" fill="#7bc86c"/><rect x="80" y="54" width="8" height="42" fill="#a06a3c"/><circle cx="84" cy="44" r="20" fill="#3cc47c"/><circle cx="30" cy="54" r="9" fill="#f3c9a4"/><path d="M22 66h16l2 28H20z" fill="#3aa7e8"/><circle cx="54" cy="64" r="7" fill="#f3c9a4"/><path d="M48 74h12l2 20H46z" fill="#ff8a3d"/><path d="M38 72l10 6" stroke="#3aa7e8" stroke-width="5" stroke-linecap="round"/></svg>`,
+ dog:`<svg viewBox="0 0 120 120">${BGc('#fff0d6')}<ellipse cx="60" cy="84" rx="28" ry="20" fill="#fff" stroke="#24304d" stroke-width="2"/><circle cx="60" cy="50" r="22" fill="#fff" stroke="#24304d" stroke-width="2"/><ellipse cx="38" cy="50" rx="8" ry="15" fill="#24304d"/><ellipse cx="82" cy="50" rx="8" ry="15" fill="#24304d"/><circle cx="52" cy="46" r="3" fill="#24304d"/><circle cx="68" cy="46" r="3" fill="#24304d"/><ellipse cx="60" cy="58" rx="5" ry="4" fill="#24304d"/><circle cx="46" cy="84" r="5" fill="#24304d"/><circle cx="72" cy="92" r="4" fill="#24304d"/><circle cx="70" cy="40" r="4" fill="#24304d"/><rect x="44" y="68" width="32" height="6" rx="3" fill="#e63b2e"/></svg>`,
+ kitten:`<svg viewBox="0 0 120 120">${BGc('#e1f7ea')}<ellipse cx="60" cy="86" rx="24" ry="18" fill="#ff9a3d"/><circle cx="60" cy="54" r="20" fill="#ff9a3d"/><path d="M42 46l2-20 14 12zM78 46l-2-20-14 12z" fill="#ff9a3d"/><circle cx="53" cy="52" r="3" fill="#24304d"/><circle cx="67" cy="52" r="3" fill="#24304d"/><path d="M56 60q4 4 8 0" stroke="#24304d" stroke-width="2" fill="none"/><path d="M40 60h-12M40 64l-10 4M80 60h12M80 64l10 4" stroke="#24304d" stroke-width="1.5"/><path d="M82 92q20 0 16-22" stroke="#ff9a3d" stroke-width="7" fill="none" stroke-linecap="round"/></svg>`
+};
+/* mission pictures */
+const FL=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0-26q16 14 10 26-4 8-10 8T-10 0q-4-12 10-26z" fill="#ff7a1a"/><path d="M0-12q8 8 4 14-2 4-4 4t-4-4q-2-8 4-14z" fill="#ffd34d"/></g>`;
+Object.assign(ART,{
+ housefire:`<svg viewBox="0 0 120 120">${BGc('#dff1ff')}<rect x="8" y="96" width="104" height="16" fill="#7bc86c"/><rect x="26" y="54" width="68" height="44" fill="#ffd28f"/><path d="M20 56l40-30 40 30z" fill="#c8402f"/><rect x="52" y="74" width="16" height="24" fill="#a06a3c"/><rect x="32" y="64" width="14" height="12" fill="#bfe6ff"/><rect x="74" y="64" width="14" height="12" fill="#bfe6ff"/>${FL(39,74,.8)}${FL(78,44,1.1)}</svg>`,
+ kittentree:`<svg viewBox="0 0 120 120">${BGc('#dff1ff')}<rect x="8" y="96" width="104" height="16" fill="#7bc86c"/><rect x="52" y="56" width="14" height="42" fill="#a06a3c"/><circle cx="60" cy="44" r="30" fill="#3cc47c"/><circle cx="80" cy="34" r="8" fill="#ff9a3d"/><path d="M74 28l2-8 4 5zM86 28l-2-8-4 5z" fill="#ff9a3d"/><circle cx="77" cy="34" r="1.5" fill="#24304d"/><circle cx="83" cy="34" r="1.5" fill="#24304d"/></svg>`,
+ towerfire:`<svg viewBox="0 0 120 120">${BGc('#dff1ff')}<rect x="36" y="14" width="48" height="94" fill="#8fa3c8"/><g fill="#bfe6ff"><rect x="42" y="22" width="12" height="12"/><rect x="66" y="22" width="12" height="12"/><rect x="42" y="44" width="12" height="12"/><rect x="66" y="44" width="12" height="12"/><rect x="42" y="66" width="12" height="12"/><rect x="66" y="66" width="12" height="12"/></g>${FL(72,56,.7)}${FL(48,34,.7)}<circle cx="72" cy="27" r="4" fill="#f3c9a4"/></svg>`,
+ carfire:`<svg viewBox="0 0 120 120">${BGc('#f1f1f6')}<rect x="8" y="92" width="104" height="20" fill="#6b7390"/><path d="M18 88V74l12-16h44l16 16h12v14z" fill="#3aa7e8"/><path d="M34 62h14v12H26zM54 62h16l10 12H54z" fill="#bfe6ff"/><circle cx="36" cy="90" r="8" fill="#24304d"/><circle cx="84" cy="90" r="8" fill="#24304d"/><path d="M90 66q-4-14 6-24 2 12 10 14-2 10-16 10z" fill="#9aa1b5"/>${FL(92,74,.7)}</svg>`,
+ forestfire:`<svg viewBox="0 0 120 120">${BGc('#fff0d6')}<rect x="8" y="96" width="104" height="16" fill="#7bc86c"/><g fill="#1f9d55"><path d="M30 96l-18 0 18-50 18 50z"/><path d="M62 96l-22 0 22-64 22 64z"/><path d="M94 96l-18 0 18-46 18 46z"/></g>${FL(62,44,.9)}${FL(94,62,.6)}</svg>`,
+ panfire:`<svg viewBox="0 0 120 120">${BGc('#f1f1f6')}<rect x="16" y="72" width="88" height="36" rx="4" fill="#d8dae3"/><circle cx="40" cy="70" r="10" fill="#6b7390"/><path d="M50 66h44q-2 10-22 10t-22-10z" fill="#24304d"/><path d="M94 68l16-6" stroke="#24304d" stroke-width="5" stroke-linecap="round"/>${FL(72,64,1)}</svg>`,
+ gear:`<svg viewBox="0 0 120 120">${BGc('#fff0d6')}<path d="M30 54q30-14 60 0l6 46H24z" fill="#d6ad55"/><rect x="26" y="78" width="68" height="7" fill="#f4e04d"/><rect x="56" y="52" width="8" height="48" fill="#b68e38"/><path d="M36 40q2-24 24-25 22 1 24 25z" fill="#e63b2e"/><path d="M28 40h64q2 6-4 7H32q-6-1-4-7z" fill="#b82a20"/></svg>`,
+ palette:`<svg viewBox="0 0 120 120">${BGc('#e4ecff')}<path d="M60 18c26 0 46 16 46 38 0 16-14 18-24 16-8-2-12 6-6 12 8 8-2 18-16 18-26 0-46-20-46-42s20-42 46-42z" fill="#fff" stroke="#c9ccd6" stroke-width="3"/><circle cx="38" cy="50" r="8" fill="#e63b2e"/><circle cx="58" cy="36" r="8" fill="#ffc83d"/><circle cx="80" cy="44" r="8" fill="#3aa7e8"/><circle cx="34" cy="74" r="8" fill="#3cc47c"/></svg>`,
+ star:`<svg viewBox="0 0 120 120">${BGc('#fff0d6')}<path d="M60 18l12 26 28 3-21 19 6 28-25-15-25 15 6-28-21-19 28-3z" fill="#ffc83d" stroke="#d9a300" stroke-width="3"/></svg>`,
+ shield:`<svg viewBox="0 0 120 120">${BGc('#e1f7ea')}<path d="M60 14l38 14v28c0 26-18 42-38 50-20-8-38-24-38-50V28z" fill="#3cc47c"/><path d="M42 60l12 12 24-26" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+});
+const IC={home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg>',
+ safe:'<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="currentColor"/></svg>',
+ color:'<svg viewBox="0 0 24 24"><path d="M12 3c5 0 9 3.2 9 7.4 0 3-2.6 3.6-4.5 3.1-1.6-.4-2.3 1.2-1.2 2.3 1.6 1.6-.4 3.6-3.3 3.6C6.8 19.4 3 15.6 3 11.2S7 3 12 3z" fill="currentColor"/></svg>',
+ stick:'<svg viewBox="0 0 24 24"><path d="M12 2.5l2.8 5.8 6.4.9-4.6 4.4 1.1 6.3L12 16.9l-5.7 3 1.1-6.3L2.8 9.2l6.4-.9z" fill="currentColor"/></svg>',
+ sndOn:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+ sndOff:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+ speaker:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+ play:'<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>',
+ bell:'<svg viewBox="0 0 64 64"><path d="M32 6c-12 0-20 9-20 22v12l-6 8h52l-6-8V28C52 15 44 6 32 6z" fill="#ffc83d"/><circle cx="32" cy="54" r="6" fill="#ffc83d"/><path d="M8 18l-5-4M56 18l5-4M6 30H0M58 30h6" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>'};
+
+/* ---------- stars, ranks, stickers ---------- */
+const RANKS=[{min:0,zh:'见习消防员',en:'Junior Firefighter'},{min:10,zh:'小小消防员',en:'Little Firefighter'},{min:30,zh:'消防英雄',en:'Fire Hero'},{min:60,zh:'消防队长',en:'Fire Captain'},{min:100,zh:'消防局长',en:'Fire Chief'}];
+const rank=()=>RANKS.filter(r=>S.stars>=r.min).pop();
+const STK=[
+ {id:'house',art:'housefire',zh:'房子灭火',en:'House fire'},{id:'kitten',art:'kittentree',zh:'救小猫',en:'Kitten rescue'},{id:'car',art:'carfire',zh:'汽车灭火',en:'Car fire'},
+ {id:'tall',art:'towerfire',zh:'大楼救援',en:'Tower rescue'},{id:'forest',art:'forestfire',zh:'森林灭火',en:'Forest fire'},{id:'kitchen',art:'panfire',zh:'厨房灭火',en:'Kitchen fire'},
+ {id:'gear',art:'gear',zh:'穿好装备',en:'Gear up'},{id:'drive',art:'firetruck',zh:'开消防车',en:'Truck driver'},{id:'hose',art:'hose',zh:'水枪高手',en:'Hose hero'},
+ {id:'ladder',art:'ladder',zh:'云梯高手',en:'Ladder hero'},{id:'quiz',art:'star',zh:'消防问答',en:'Fire quiz'},{id:'safe',art:'shield',zh:'安全小卫士',en:'Safety star'},
+ {id:'color',art:'palette',zh:'小画家',en:'Little artist'},{id:'dog',art:'dog',zh:'消防狗豆豆',en:'Dotty the fire dog'}];
+function addStars(n){const before=rank();S.stars+=n;save();drawTop();const after=rank();if(after!==before)setTimeout(()=>{SFX.win();confetti();modal({art:ff(true,'grin'),title:L('升级啦！','Level up!'),zh:'{n}现在是：'+after.zh+'！',en:'{n} is now a '+after.en+'!'})},900)}
+function sticker(id){if(S.stk[id])return false;S.stk[id]=1;save();return true}
+
+/* ---------- modal, toast, confetti ---------- */
+const MQ=[];let MO=null;
+function modal(o){if(MO){MQ.push(o);return}MO=o;$('#mArt').innerHTML=o.art||'';$('#mTitle').innerHTML=o.title||'';$('#mText').innerHTML=(o.zh||o.en)?tx(o.zh||'',o.en||''):'';
+ const bs=o.btns||[{zh:'好的',en:'OK'}];$('#mBtns').innerHTML=bs.map((b,i)=>`<button class="btn ${i===0?'big':''}" data-m="${i}">${i===0?IC.play:''}${tx(b.zh,b.en)}</button>`).join('');
+ $('#modal').hidden=false;if(o.speak!==false&&(o.zh||o.en))say(o.zh,o.en,o.queue)}
+$('#mBtns').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||!MO)return;SFX.tap();const o=MO,fn=(o.btns||[{}])[+b.dataset.m].fn;MO=null;$('#modal').hidden=true;if(fn)fn();if(MQ.length&&!MO)modal(MQ.shift())});
+let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+function confetti(){const cs=['#e63b2e','#ffc83d','#3aa7e8','#3cc47c','#ff8a3d'];for(let i=0;i<60;i++){const d=document.createElement('i');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=cs[i%5];d.style.animationDuration=(1.6+Math.random()*1.6)+'s';d.style.animationDelay=Math.random()*0.4+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3800)}}
+
+/* ---------- header / nav ---------- */
+function drawTop(){$('#h1').innerHTML=esc(L('{n} 小小消防员','{n} the Firefighter'));$('#brandFF').innerHTML=ff(true);const r=rank();$('#stars').innerHTML=`★ ${S.stars}<small>${esc(L(r.zh,r.en))}</small>`;
+ $$('#langSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===S.lang)));$('#snd').innerHTML=S.sound?IC.sndOn:IC.sndOff;
+ const N={home:['消防站','Station'],safe:['安全知识','Safety'],color:['涂颜色','Coloring'],stick:['贴纸','Stickers']};$$('#nav button').forEach(b=>{const n=N[b.dataset.go];b.innerHTML=IC[b.dataset.go]+`<span>${tx(n[0],n[1])}</span>`;b.setAttribute('aria-current',String(b.dataset.go===scr))})}
+let scr='home';
+function show(n){scr=n;$$('.screen').forEach(s=>s.hidden=s.id!=='s-'+n);({home:renderHome,safe:renderSafe,color:renderColor,stick:renderStick})[n]();drawTop()}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;SFX.tap();show(b.dataset.go)});
+$('#langSeg').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;S.lang=b.dataset.l;save();SFX.tap();show(scr);if(S.lang==='zh')say('好的，现在说中文。');else if(S.lang==='en')say('','OK, English now.');else say('好的，中文和英文一起说。','Chinese and English together.')});
+$('#snd').addEventListener('click',()=>{S.sound=!S.sound;save();if(!S.sound){vstop();siren(false);water(false)}drawTop();if(S.sound)SFX.ding()});
+
+/* ---------- home: the fire station ---------- */
+const TRUCKSIDE=`<rect x="4" y="30" width="128" height="46" rx="6" fill="#e63b2e"/><path d="M132 38h30l30 28v10H132z" fill="#e63b2e"/><path d="M138 44h22l22 22h-44z" fill="#bfe6ff"/><rect x="10" y="16" width="116" height="9" rx="3" fill="#d5d8e2"/><path d="M22 16v9M38 16v9M54 16v9M70 16v9M86 16v9M102 16v9M118 16v9" stroke="#9aa1b5" stroke-width="3"/><rect x="14" y="36" width="30" height="20" rx="3" fill="#b82a20"/><rect x="50" y="36" width="30" height="20" rx="3" fill="#b82a20"/><rect x="86" y="36" width="30" height="20" rx="3" fill="#b82a20"/><rect x="4" y="60" width="188" height="7" fill="#ffc83d"/><rect class="lt1" x="140" y="30" width="12" height="8" rx="3" fill="#3aa7e8"/><rect class="lt2" x="154" y="30" width="12" height="8" rx="3" fill="#ff5a4e"/><circle cx="40" cy="80" r="15" fill="#262a38"/><circle cx="40" cy="80" r="6" fill="#ccd"/><circle cx="158" cy="80" r="15" fill="#262a38"/><circle cx="158" cy="80" r="6" fill="#ccd"/>`;
+function stationSvg(){return`<svg viewBox="0 0 800 430" preserveAspectRatio="xMidYMax meet"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fdcff"/><stop offset="1" stop-color="#e3f5ff"/></linearGradient></defs>
+<rect width="800" height="430" fill="url(#sky)"/><circle cx="700" cy="70" r="36" fill="#ffd34d"/><g fill="#fff"><ellipse cx="120" cy="70" rx="46" ry="18"/><ellipse cx="160" cy="58" rx="30" ry="20"/><ellipse cx="560" cy="50" rx="40" ry="15"/></g>
+<rect y="360" width="800" height="70" fill="#8d93a8"/><rect y="352" width="800" height="12" fill="#c9ccd6"/><path d="M0 398h800" stroke="#fff" stroke-width="5" stroke-dasharray="40 30"/>
+<rect x="150" y="100" width="500" height="252" fill="#c8402f"/><g stroke="#a8352a" stroke-width="2" opacity=".55"><path d="M150 130h500M150 160h500"/></g><path d="M136 104l264-60 264 60z" fill="#9c2f22"/>
+<rect x="270" y="108" width="260" height="44" rx="10" fill="#fff4e2"/><text x="400" y="140" text-anchor="middle" font-size="27" font-weight="800" fill="#b82a20" font-family="Baloo 2,ZCOOL KuaiLe,sans-serif">消防站 FIRE STATION</text>
+<g class="hot" id="hBell"><circle cx="205" cy="132" r="22" fill="#ffc83d"/><path d="M205 116c-8 0-13 6-13 14v8l-4 5h34l-4-5v-8c0-8-5-14-13-14z" fill="#d9a300"/><circle cx="205" cy="146" r="3.5" fill="#d9a300"/></g>
+<g class="hot" id="hTruck"><path d="M180 352V196q0-22 22-22h196q22 0 22 22v156z" fill="#3a3f52"/><g transform="translate(196 252) scale(1.02)">${TRUCKSIDE}</g></g>
+<path d="M440 352V196q0-22 22-22h138q22 0 22 22v156z" fill="#fff"/><g stroke="#d8dae3" stroke-width="3"><path d="M440 220h182M440 250h182M440 280h182M440 310h182"/></g>
+<rect x="636" y="170" width="6" height="182" fill="#d5d8e2"/>
+<g class="hot" id="hDog" transform="translate(668 296)"><ellipse cx="20" cy="40" rx="26" ry="18" fill="#fff" stroke="#24304d" stroke-width="2"/><circle cx="22" cy="10" r="18" fill="#fff" stroke="#24304d" stroke-width="2"/><ellipse cx="6" cy="10" rx="6" ry="12" fill="#24304d"/><ellipse cx="38" cy="10" rx="6" ry="12" fill="#24304d"/><circle cx="16" cy="6" r="2.5" fill="#24304d"/><circle cx="28" cy="6" r="2.5" fill="#24304d"/><ellipse cx="22" cy="16" rx="4" ry="3" fill="#24304d"/><circle cx="8" cy="40" r="4" fill="#24304d"/><circle cx="32" cy="46" r="3.5" fill="#24304d"/><rect x="10" y="24" width="24" height="5" rx="2" fill="#e63b2e"/></g>
+<g class="hot" id="hHyd" transform="translate(740 300)"><rect x="-12" y="10" width="24" height="42" rx="4" fill="#e63b2e"/><path d="M-13 12q13-16 26 0z" fill="#e63b2e"/><rect x="-20" y="22" width="8" height="9" rx="2" fill="#b82a20"/><rect x="12" y="22" width="8" height="9" rx="2" fill="#b82a20"/></g>
+${ff(true,'grin','class="hot" id="hFF" x="468" y="200" width="112" height="158"')}
+</svg>`}
+const TILES=[['drive','firetruck','开消防车','Drive the truck'],['hose','hose','水枪灭火','Spray the fire'],['ladder','ladder','云梯救援','Ladder rescue'],['gear','gear','穿装备','Gear up'],['quiz','star','消防问答','Fire quiz'],['color','palette','涂颜色','Coloring']];
+function renderHome(){$('#s-home').innerHTML=`<div class="wrap"><div class="scene">${stationSvg()}</div>
+ <button class="alarm" id="alarmBtn">${IC.bell}<span>${tx('出警！有人需要帮忙！','Emergency! Someone needs help!')}</span></button>
+ <div class="tiles">${TILES.map(([k,a,z,e])=>`<button class="tile ${S.stk[k]?'done':''}" data-t="${k}"><span class="ic">${ART[a]}</span>${tx(z,e)}</button>`).join('')}</div></div>`}
+$('#s-home').addEventListener('click',e=>{const t=e.target;ac();
+ if(t.closest('#alarmBtn')){if(window.GAMES)GAMES.mission();return}
+ const tile=t.closest('[data-t]');if(tile){SFX.tap();const k=tile.dataset.t;if(k==='quiz')KB.run(5);else if(k==='color')show('color');else if(window.GAMES)GAMES.free(k);return}
+ if(t.closest('#hTruck')){SFX.horn();say('这是我的消防车！嘟嘟！','This is my fire truck! Honk honk!');return}
+ if(t.closest('#hBell')){SFX.bell();say('叮铃铃！这是消防站的警铃。','Ring ring! This is the fire station bell.');return}
+ if(t.closest('#hDog')){SFX.bark();say('汪汪！我是消防狗豆豆！','Woof! I am Dotty the fire dog!');if(sticker('dog')){addStars(1);toast(L('得到贴纸：消防狗豆豆','New sticker: Dotty the fire dog'))}return}
+ if(t.closest('#hHyd')){SFX.tap();say('这是消防栓。消防车从这里接水。','This is a fire hydrant. Fire trucks get water here.');return}
+ if(t.closest('#hFF')){SFX.ding();say('你好！我是消防员{n}！','Hi! I am Firefighter {n}!');return}});
+
+/* ---------- safety tips ---------- */
+const SAFE=[
+ ['phone000','着火了，请大人打三个零。','If there is a fire, a grown-up calls triple zero.'],
+ ['crawl','有烟的时候，弯下腰，低低地快快走出去。','If there is smoke, get down low and go, go, go!'],
+ ['stopdrop','衣服着火了：停下来，躺下来，滚一滚！','If your clothes catch fire: stop, drop and roll!'],
+ ['smokealarm','烟雾报警器哔哔叫，就要马上到外面去。','When the smoke alarm beeps, get outside right away.'],
+ ['grownup','火柴和打火机只给大人用，小朋友不能玩。','Matches and lighters are only for grown-ups. Never play with them.'],
+ ['meeting','到外面和家人约好的地方集合，不要回去拿玩具。','Meet your family at your meeting place outside. Never go back in for toys.'],
+ ['candle','火和很烫的东西，不要摸。','Never touch fire or hot things.'],
+ ['helmet','消防员是好朋友。不要躲起来，要大声喊：我在这里！','Firefighters are our friends. Don’t hide. Shout: I am here!']];
+function renderSafe(){$('#s-safe').innerHTML=`<div class="wrap"><h2 class="sec">${tx('消防安全小知识','Fire safety tips')}</h2><p style="margin:0 0 12px;font-weight:700;color:var(--mute)">${tx('点一张卡片，听一听。','Tap a card to listen.')}</p>
+ <div class="cards">${SAFE.map(([a,z,e],i)=>`<button class="card ${S.heard[i]?'heard':''}" data-s="${i}"><span class="ic">${ART[a]}</span>${tx(z,e)}</button>`).join('')}</div></div>`}
+$('#s-safe').addEventListener('click',e=>{const c=e.target.closest('[data-s]');if(!c)return;const i=+c.dataset.s,[,z,en]=SAFE[i];SFX.tap();say(z,en);c.classList.remove('say');void c.offsetWidth;c.classList.add('say','heard');S.heard[i]=1;save();
+ if(SAFE.every((_,k)=>S.heard[k])&&sticker('safe')){addStars(2);cue(()=>{confetti();modal({art:ART.shield,title:L('安全小卫士！','Safety star!'),zh:'{n}听完了所有安全知识，得到一张贴纸！',en:'{n} heard every safety tip and won a sticker!'})})}});
+
+/* ---------- coloring ---------- */
+const FZ=(d,extra='')=>`<path class="fz" d="${d}" fill="#fff" ${extra}/>`;
+const PAGES={
+ truck:`<svg viewBox="0 0 420 260"><path d="M10 236h400" stroke="#24304d" stroke-width="4"/>${FZ('M20 80h230v110H20z')}${FZ('M250 100h70l70 60v30H250z')}${FZ('M262 112h52l48 44H262z')}${FZ('M30 54h210v16H30z')}${FZ('M40 96h56v50H40z')}${FZ('M110 96h56v50h-56z')}${FZ('M180 96h56v50h-56z')}${FZ('M20 160h370v16H20z')}${FZ('M280 82h22v14h-22z')}${FZ('M304 82h22v14h-22z')}<circle class="fz" cx="90" cy="198" r="32" fill="#fff"/><circle class="fz" cx="330" cy="198" r="32" fill="#fff"/><circle class="fz" cx="90" cy="198" r="12" fill="#fff"/><circle class="fz" cx="330" cy="198" r="12" fill="#fff"/></svg>`,
+ helmet:`<svg viewBox="0 0 400 300">${FZ('M70 200q4-150 130-156 126 6 130 156z')}${FZ('M30 200h340q14 30-20 42H50q-34-12-20-42z')}${FZ('M180 50h40l-6 140h-28z')}${FZ('M160 100l40-30 40 30v50l-40 24-40-24z')}<circle class="fz" cx="200" cy="124" r="16" fill="#fff"/></svg>`,
+ hydrant:`<svg viewBox="0 0 300 320">${FZ('M100 110h100v170H100z')}${FZ('M96 112q54-70 108 0z')}${FZ('M138 26h24v28h-24z')}${FZ('M56 150h44v44H56z')}${FZ('M200 150h44v44h-44z')}<circle class="fz" cx="150" cy="172" r="20" fill="#fff"/>${FZ('M80 278h140v22H80z')}</svg>`,
+ dog:`<svg viewBox="0 0 360 320">${FZ('M90 300q-20-90 40-130h100q60 40 40 130z')}<circle class="fz" cx="180" cy="120" r="70" fill="#fff"/>${FZ('M108 86q-40 10-30 90 30 10 40-30z')}${FZ('M252 86q40 10 30 90-30 10-40-30z')}<circle class="fz" cx="150" cy="108" r="14" fill="#fff"/><circle class="fz" cx="216" cy="104" r="20" fill="#fff"/>${FZ('M166 146q14-12 28 0-14 14-28 0z')}${FZ('M120 186h120v18H120z')}<circle class="fz" cx="140" cy="250" r="16" fill="#fff"/><circle class="fz" cx="220" cy="262" r="12" fill="#fff"/>${FZ('M272 280q50-10 60-60-26 10-50 40z')}</svg>`,
+ station:`<svg viewBox="0 0 420 300">${FZ('M40 90h340v190H40z')}${FZ('M24 94l186-70 186 70z')}${FZ('M70 150h120v130H70z')}${FZ('M230 150h120v130H230z')}${FZ('M140 100h140v34H140z')}<circle class="fz" cx="96" cy="118" r="16" fill="#fff"/>${FZ('M90 176h80M90 206h80M90 236h80',' fill="none"')}${FZ('M250 176h80M250 206h80M250 236h80',' fill="none"')}</svg>`};
+const PAL=['#e63b2e','#ff8a3d','#ffc83d','#3cc47c','#3aa7e8','#2850c8','#a46bd6','#ff9ac0','#8a5a34','#24304d','#9aa1b5','#ffffff'];
+let CP='truck',CC='#e63b2e',CN=0;
+function renderColor(){$('#s-color').innerHTML=`<div class="wrap"><h2 class="sec">${tx('涂颜色','Coloring')}</h2><div class="cpick">${Object.keys(PAGES).map(k=>`<button data-p="${k}" aria-pressed="${k===CP}">${PAGES[k]}</button>`).join('')}</div>
+ <div class="cbox"><div class="cpage" id="cpage">${PAGES[CP]}</div><div class="pal">${PAL.map(c=>`<button data-c="${c}" style="background:${c}" aria-pressed="${c===CC}" aria-label="color"></button>`).join('')}</div></div></div>`;
+ const pg=S.cols&&S.cols[CP];if(pg)$$('#cpage .fz').forEach((p,i)=>{if(pg[i])p.setAttribute('fill',pg[i])})}
+$('#s-color').addEventListener('click',e=>{const p=e.target.closest('[data-p]'),c=e.target.closest('[data-c]'),z=e.target.closest('.fz');
+ if(p){CP=p.dataset.p;SFX.tap();renderColor();say(...{truck:['消防车','Fire truck'],helmet:['消防头盔','Fire helmet'],hydrant:['消防栓','Fire hydrant'],dog:['消防狗豆豆','Dotty the fire dog'],station:['消防站','Fire station']}[CP]);return}
+ if(c){CC=c.dataset.c;$$('.pal button').forEach(b=>b.setAttribute('aria-pressed',String(b===c)));tone(500+PAL.indexOf(CC)*60,0.08,'triangle');return}
+ if(z&&z.getAttribute('fill')!=='none'){z.setAttribute('fill',CC);tone(880,0.06,'sine',0,0.08);S.cols=S.cols||{};S.cols[CP]=$$('#cpage .fz').map(x=>x.getAttribute('fill'));save();
+  if(++CN===12&&sticker('color')){addStars(2);confetti();toast(L('得到贴纸：小画家！','New sticker: Little artist!'));say('好漂亮！得到一张贴纸！','Beautiful! You won a sticker!')}}});
+
+/* ---------- stickers + grown-ups ---------- */
+function renderStick(){const r=rank(),nx=RANKS.find(x=>x.min>S.stars),pct=nx?Math.round((S.stars-r.min)/(nx.min-r.min)*100):100,n=STK.filter(s=>S.stk[s.id]).length;
+ $('#s-stick').innerHTML=`<div class="wrap"><div class="rank">${ff(true,'grin')}<div style="flex:1"><b>${esc(L(r.zh,r.en))}</b>${tx(`★ ${S.stars} 颗星 · 贴纸 ${n}/${STK.length}`,`★ ${S.stars} stars · stickers ${n}/${STK.length}`)}<div class="bar"><i style="width:${pct}%"></i></div></div></div>
+ <div class="stk">${STK.map(s=>`<button class="st ${S.stk[s.id]?'':'off'}" data-k="${s.id}"><span class="ic">${ART[s.art]}</span>${tx(s.zh,s.en)}</button>`).join('')}</div>
+ <details class="parent"><summary>${tx('家长区','Grown-ups')}</summary>
+ <label for="pName">${L('名字','Name')}</label><div class="prow"><select id="pName"><option ${S.name==='Felix'?'selected':''}>Felix</option></select></div>
+ <label for="vNat">${L('声音','Voice')}</label><div class="prow"><select id="vNat"><option value="1" ${S.vnat!==false?'selected':''}>${L('自然人声（推荐）','Natural voice (recommended)')}</option><option value="0" ${S.vnat===false?'selected':''}>${L('iPad 自带声音','iPad built-in voice')}</option></select><button class="btn" data-v="chk">${L('声音检查','Sound check')}</button></div><p id="sndInfo" style="font-size:15px;opacity:.8"></p>
+ <label for="pGate">${L('游戏失败后要先答对一道题','Answer a question after a game over')}</label><div class="prow"><select id="pGate"><option value="1" ${S.gate?'selected':''}>${L('打开','On')}</option><option value="0" ${S.gate?'':'selected'}>${L('关闭','Off')}</option></select></div>
+ <p style="font-size:15px;color:var(--mute)">${tx('安全知识里用的是澳大利亚的紧急电话三个零（000）。','The safety tips use Australia’s emergency number, triple zero (000).')}</p>
+ <div class="prow"><button class="btn" data-v="reset">${L('清空进度','Reset progress')}</button></div></details></div>`}
+$('#s-stick').addEventListener('click',e=>{const s=e.target.closest('[data-k]'),v=e.target.closest('[data-v]');
+ if(s){const k=STK.find(x=>x.id===s.dataset.k);SFX.tap();if(S.stk[k.id])say(k.zh+'贴纸！',k.en+' sticker!');else say('这张贴纸还没得到，快去出警吧！','You haven’t won this sticker yet. Let’s answer a call!');return}
+ if(!v)return;
+ if(v.dataset.v==='chk'){const a=ac();SFX.win();VX.last='';VX.err='';say('你好！我是消防员{n}！','Hi! I am Firefighter {n}!');$('#sndInfo').textContent='…';setTimeout(()=>{const o=$('#sndInfo');if(!o)return;o.textContent=`${L('音频','Audio')}: ${a?a.state:'none'} · ${L('录音','Clips')}: ${window.VOX?Object.keys(VOX.k).length:0} · ${VX.last==='clip'?L('自然人声 ✓','natural voice ✓'):VX.last==='device'?L('iPad 自带声音','iPad voice'):'—'}${VX.err?' · '+VX.err:''} · 12-18a`},2500);return}
+ if(v.dataset.v==='reset'){modal({title:L('清空所有进度？','Reset all progress?'),btns:[{zh:'不要',en:'No'},{zh:'清空',en:'Reset',fn:()=>{S.stars=0;S.stk={};S.heard={};S.cols={};S.kb={seen:[],ok:0};S.mi=0;save();show('stick')}}]})}});
+$('#s-stick').addEventListener('change',e=>{const t=e.target;if(t.id==='vNat'){S.vnat=t.value==='1';save();vstop();say('你好！我是消防员{n}！','Hi! I am Firefighter {n}!')}if(t.id==='pGate'){S.gate=t.value==='1';save()}});
+
+/* ---------- fire safety quiz: spoken, picture answers, wrong picks fade ---------- */
+const QS=[
+ {zh:'哪个是消防车？',en:'Which one is the fire truck?',o:['firetruck','bus','policecar'],a:'firetruck',w:['消防车是红色的，上面有长长的云梯。','The fire truck is red and has a long ladder.']},
+ {zh:'哪个是救护车？',en:'Which one is the ambulance?',o:['ambulance','firetruck','bus'],a:'ambulance',w:['救护车送生病和受伤的人去医院。','An ambulance takes sick and hurt people to hospital.']},
+ {zh:'哪个是警车？',en:'Which one is the police car?',o:['policecar','ambulance','firetruck'],a:'policecar',w:['警察开警车，帮助大家。','Police officers drive police cars to help people.']},
+ {zh:'消防员用什么灭火？',en:'What do firefighters use to put out fires?',o:['hose','juice','balloon'],a:'hose',w:['消防员用水管喷水，把火浇灭。','Firefighters spray water from a hose to put out fires.']},
+ {zh:'哪个是消防员的头盔？',en:'Which one is the firefighter’s helmet?',o:['helmet','crown','chefhat'],a:'helmet',w:['头盔保护消防员的头。','The helmet protects a firefighter’s head.']},
+ {zh:'着火了，要请大人打哪个电话？',en:'If there is a fire, which number does a grown-up call?',o:['phone000','icecream','ball'],a:'phone000',w:['着火了，请大人打三个零。','If there is a fire, a grown-up calls triple zero.']},
+ {zh:'烟雾报警器哔哔叫，要怎么做？',en:'The smoke alarm is beeping. What do we do?',o:['exit','bed','blocks'],a:'exit',w:['马上走到外面去，不要躲起来。','Go outside right away. Don’t hide.']},
+ {zh:'衣服着火了，要怎么做？',en:'If your clothes catch fire, what do you do?',o:['stopdrop','runaround'],a:'stopdrop',w:['停下来，躺下来，滚一滚，火就灭了。','Stop, drop and roll to put the fire out.']},
+ {zh:'火柴和打火机是给谁用的？',en:'Who are matches and lighters for?',o:['grownup','baby'],a:'grownup',w:['只给大人用，小朋友不能玩火。','Only grown-ups use them. Kids never play with fire.']},
+ {zh:'屋里有浓烟，要怎么走出去？',en:'There is smoke inside. How do we get out?',o:['crawl','standup'],a:'crawl',w:['弯下腰，低低地走，下面的空气比较干净。','Get down low. The air near the floor is cleaner.']},
+ {zh:'哪个是消防栓？',en:'Which one is the fire hydrant?',o:['hydrant','mailbox','bin'],a:'hydrant',w:['消防车从消防栓接水。','Fire trucks get water from the hydrant.']},
+ {zh:'哪个很烫，不能摸？',en:'Which one is hot and must not be touched?',o:['candle','teddy','book'],a:'candle',w:['火很烫，不能摸。','Fire is hot. Don’t touch it.']},
+ {zh:'哪个能发现烟，还会哔哔叫？',en:'Which one finds smoke and goes beep beep?',o:['smokealarm','clock','teddy'],a:'smokealarm',w:['烟雾报警器闻到烟，就会大声叫。','A smoke alarm beeps loudly when it smells smoke.']},
+ {zh:'着火了，要去哪里？',en:'If there is a fire, where do we go?',o:['meeting','bed'],a:'meeting',w:['快快走到外面，和家人在约好的地方集合。','Get outside fast and meet your family at the meeting place.']},
+ {zh:'消防员爬高高用什么？',en:'What do firefighters use to climb up high?',o:['ladder','slide','ball'],a:'ladder',w:['消防车上有长长的云梯。','Fire trucks carry a long ladder.']},
+ {zh:'哪个是灭火器？',en:'Which one is the fire extinguisher?',o:['extinguisher','juice','teddy'],a:'extinguisher',w:['灭火器能喷出泡沫，扑灭小火。','An extinguisher sprays foam to put out small fires.']},
+ {zh:'消防车平时停在哪里？',en:'Where does the fire truck wait?',o:['station','school'],a:'station',w:['消防车和消防员在消防站等着出警。','Fire trucks and firefighters wait at the fire station.']},
+ {zh:'消防员在浓烟里用什么呼吸？',en:'What helps firefighters breathe in smoke?',o:['airtank','balloon','juice'],a:'airtank',w:['消防员背着空气瓶，在烟里也能呼吸。','Firefighters carry an air tank so they can breathe in smoke.']},
+ {zh:'哪个是消防狗？',en:'Which one is the fire dog?',o:['dog','kitten','teddy'],a:'dog',w:['消防狗身上有黑色的斑点。','The fire dog has black spots.']}
+];
+const QN={firetruck:['消防车','Fire truck'],bus:['公共汽车','Bus'],policecar:['警车','Police car'],ambulance:['救护车','Ambulance'],hose:['水管','Hose'],juice:['果汁','Juice'],balloon:['气球','Balloon'],helmet:['头盔','Helmet'],crown:['皇冠','Crown'],chefhat:['厨师帽','Chef hat'],phone000:['三个零','Triple zero'],icecream:['冰淇淋','Ice cream'],ball:['皮球','Ball'],exit:['跑到外面','Go outside'],bed:['躲在床上','Hide in bed'],blocks:['继续玩积木','Keep playing'],stopdrop:['停下来，躺下，滚一滚','Stop, drop and roll'],runaround:['到处乱跑','Run around'],grownup:['大人','Grown-ups'],baby:['小宝宝','Babies'],crawl:['弯腰低低地走','Get down low'],standup:['站得高高的','Stand up tall'],hydrant:['消防栓','Fire hydrant'],mailbox:['信箱','Mailbox'],bin:['垃圾桶','Bin'],candle:['蜡烛的火','Candle flame'],teddy:['小熊','Teddy bear'],book:['书','Book'],smokealarm:['烟雾报警器','Smoke alarm'],clock:['时钟','Clock'],meeting:['外面集合的地方','Meeting place outside'],ladder:['云梯','Ladder'],slide:['滑梯','Slide'],extinguisher:['灭火器','Extinguisher'],station:['消防站','Fire station'],school:['学校','School'],airtank:['空气瓶','Air tank'],dog:['消防狗','Fire dog'],kitten:['小猫','Kitten']};
+let QC=null;const qb=$('#kbq');
+function qChoose(){const k=S.kb;let pool=QS.filter((q,i)=>!k.seen.includes(i));if(!pool.length){k.seen=[];pool=QS}const q=pick(pool);k.seen.push(QS.indexOf(q));if(k.seen.length>QS.length-4)k.seen.splice(0,k.seen.length-(QS.length-4));save();return q}
+function qHl(i){$$('#kbq .kc').forEach((b,j)=>b.classList.toggle('hl',j===i))}
+function qRead(intro){const q=QC.q;vstop();if(intro)say(intro[0],intro[1],true);if(intro&&QC.gate)say('答对一个问题，就可以继续玩！','Answer one question to keep playing!',true);say(q.zh,q.en,true);QC.order.forEach((o,i)=>{cue(()=>qHl(i));say(QN[o][0],QN[o][1],true)});cue(()=>qHl(-1))}
+function qRender(){const q=QC.q;qb.innerHTML=`<div class="kh"><div class="ka">${ff(true,QC.done?'grin':'smile')}</div><p class="kt">${tx(q.zh,q.en)}${QC.gate?`<em>${tx('答对这个问题，就可以继续玩！','Answer this to keep playing!')}</em>`:''}</p><button class="ksay" data-k="say" aria-label="say again">${IC.speaker}</button></div>
+ <div class="ko">${QC.order.map((o,i)=>`<button class="kc ${QC.gone.has(o)?'no':''} ${QC.done&&o===q.a?'ok':''}" data-k="o${i}" aria-label="${esc(QN[o].join(' '))}">${ART[o]}</button>`).join('')}</div>
+ <button class="kgo" data-k="go" aria-label="continue" ${QC.done?'':'hidden'}>${IC.play}</button>`}
+function ask(cb,intro,gate){if(QC)return;const q=qChoose();QC={q,cb,gate,order:shuffle(q.o.slice()),gone:new Set(),first:true,done:false};qb.hidden=false;qRender();setTimeout(()=>qRead(intro),250)}
+function gate(cb,intro){if(!S.gate){cb();return}ask(cb,intro||['哎呀！','Oops!'],true)}
+qb.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||!QC)return;ac();const k=b.dataset.k,q=QC.q;
+ if(k==='say'){SFX.tap();qRead();return}
+ if(k==='go'){SFX.tap();vstop();const cb=QC.cb;QC=null;qb.hidden=true;qb.innerHTML='';if(cb)cb();return}
+ if(k[0]==='o'&&!QC.done){const o=QC.order[+k.slice(1)];vstop();qHl(-1);
+  if(o===q.a){QC.done=true;SFX.win();confetti();if(QC.first){S.kb.ok++;addStars(1)}save();qRender();say('答对了！','You got it!');say(q.w[0],q.w[1],true)}
+  else{QC.first=false;QC.gone.add(o);SFX.no();b.classList.add('shake');setTimeout(()=>{if(QC&&!QC.done)qRender()},420);say('不对哦，再想想！','Not that one. Think again!')}}});
+const KB={gate,ask,isOpen:()=>!!QC,run(n){let i=0;const nx=()=>{if(i++<n)ask(nx);else{SFX.win();confetti();const first=sticker('quiz');if(first)addStars(2);modal({art:ART.star,title:L('问答完成！','Quiz done!'),zh:'{n}知道好多消防知识，真棒！',en:'{n} knows so much about fire safety. Amazing!'})}};nx()}};
+window.KB=KB;
+
+/* ---------- iPad: no pinch or double-tap zoom anywhere ---------- */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.target.closest&&e.target.closest('#play')))e.preventDefault()},{passive:false});
+document.addEventListener('touchstart',e=>{if(e.touches.length>1){e.preventDefault();return}if(e.target.closest&&e.target.closest('#pc,.pb'))e.preventDefault()},{passive:false});
+
+/* ---------- start ---------- */
+$('#introFF').innerHTML=ff(true,'grin');$('#introT').innerHTML=esc(L('{n} 小小消防员','{n} the Firefighter'));$('#introP').innerHTML=tx('小小消防员，准备好了吗？','Little firefighter, are you ready?');$('#goBtn').innerHTML=tx('出发！','Let’s go!');
+$('#goBtn').addEventListener('click',()=>{ac();$('#intro').hidden=true;SFX.horn();say('你好，{n}！今天你是消防员。听到警铃，我们就出发！','Hi {n}! Today you are a firefighter. When the bell rings, we go!')});
+window.FX={S,save,say,cue,hush:vstop,SFX,tone,siren,water,ac,L,tx,esc,ff,ART,IC,modal,toast,confetti,addStars,sticker,gate,show,pick,shuffle,TRUCKSIDE,get scr(){return scr},isModal:()=>!!MO};
+show('home');
+})();
+</script>
+<script src="vox/index.js?v=12182121"></script>
+<script src="games.js?v=20261218a"></script>
+</body>
+</html>
