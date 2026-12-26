@@ -75,6 +75,23 @@ nav small{font-size:11px}
 .st .ic svg{width:100%;height:100%}
 .st.off .ic{filter:grayscale(1) brightness(1.35);opacity:.35}
 .st.off{color:var(--mute)}
+/* badges */
+.bgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.bgrid.k{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:900px){.bgrid,.bgrid.k{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.bt{background:var(--card);border-radius:24px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;font-size:18px;line-height:1.1;text-align:center;box-shadow:0 5px 0 var(--line)}
+.bt .ic{width:min(100%,140px)}.md{display:block;width:100%;height:auto}
+.bt.got{outline:4px solid var(--yel)}
+.bt.off .md,.mdoff .md{filter:grayscale(1);opacity:.38}
+.pips{display:inline-flex;gap:2px;font-size:24px;line-height:1}.pips i{font-style:normal;color:#d5d8e2}.pips i.on{color:#ffb400}
+.bnum{font-weight:800;font-size:22px;margin-bottom:12px}#mExtra .pips{font-size:44px}.bgain{font-size:30px;font-weight:800;color:#d9a300;margin-bottom:10px}
+.goals{display:flex;gap:14px;justify-content:center;margin:4px 0 12px}
+.goal{position:relative;width:92px;height:92px;border-radius:24px;background:#fff;box-shadow:0 4px 0 var(--line);padding:8px}
+.goal span,.goal svg{display:block;width:100%;height:100%}
+.goal b{position:absolute;right:-10px;bottom:-10px;font-size:42px;line-height:1;color:#d5d8e2;-webkit-text-stroke:2px #fff}
+.goal.on b{color:#ffb400}.goal.on{outline:4px solid var(--yel)}
+.goal.new b{animation:gpop .6s var(--d) both}
+@keyframes gpop{0%{transform:scale(0) rotate(-120deg)}70%{transform:scale(1.7) rotate(10deg)}100%{transform:none}}
 details.parent{background:var(--card);border-radius:22px;padding:12px 16px;margin-top:18px;box-shadow:0 4px 0 var(--line)}
 details.parent summary{font-weight:800;font-size:20px;min-height:44px;display:flex;align-items:center}
 details.parent label{display:block;font-weight:800;margin-top:12px}
@@ -155,8 +172,8 @@ details.parent label{display:block;font-weight:800;margin-top:12px}
 <nav id="nav">
   <button data-go="home"></button><button data-go="safe"></button><button data-go="color"></button><button data-go="stick"></button>
 </nav>
-<div class="intro" id="intro"><div><div id="introFF"></div><h2 id="introT"></h2><p id="introP" style="font-size:22px;font-weight:800;margin:0"></p><button class="go" id="goBtn"></button><p class="ver">版本 Version 12-18b</p></div></div>
-<div id="modal" hidden><div class="box"><div class="art" id="mArt"></div><h3 id="mTitle"></h3><p id="mText"></p><div class="btns" id="mBtns"></div></div></div>
+<div class="intro" id="intro"><div><div id="introFF"></div><h2 id="introT"></h2><p id="introP" style="font-size:22px;font-weight:800;margin:0"></p><button class="go" id="goBtn"></button><p class="ver">版本 Version 12-26a</p></div></div>
+<div id="modal" hidden><div class="box"><div class="art" id="mArt"></div><h3 id="mTitle"></h3><p id="mText"></p><div id="mExtra"></div><div class="btns" id="mBtns"></div></div></div>
 <div id="kbq" hidden></div>
 <div id="toast" hidden></div>
 <script>
@@ -306,7 +323,7 @@ Object.assign(ART,{
 const IC={home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg>',
  safe:'<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="currentColor"/></svg>',
  color:'<svg viewBox="0 0 24 24"><path d="M12 3c5 0 9 3.2 9 7.4 0 3-2.6 3.6-4.5 3.1-1.6-.4-2.3 1.2-1.2 2.3 1.6 1.6-.4 3.6-3.3 3.6C6.8 19.4 3 15.6 3 11.2S7 3 12 3z" fill="currentColor"/></svg>',
- stick:'<svg viewBox="0 0 24 24"><path d="M12 2.5l2.8 5.8 6.4.9-4.6 4.4 1.1 6.3L12 16.9l-5.7 3 1.1-6.3L2.8 9.2l6.4-.9z" fill="currentColor"/></svg>',
+ stick:'<svg viewBox="0 0 24 24"><path d="M7.5 13.5L5 22l3.4-1.2L10.6 23l2-6.5zM16.5 13.5L19 22l-3.4-1.2L13.4 23l-2-6.5z" fill="currentColor" opacity=".65"/><circle cx="12" cy="9" r="8" fill="currentColor"/><path d="M12 4.4l1.4 2.9 3.2.4-2.3 2.2.6 3.2-2.9-1.6-2.9 1.6.6-3.2-2.3-2.2 3.2-.4z" fill="#fff"/></svg>',
  sndOn:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
  sndOff:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
  speaker:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
@@ -325,9 +342,51 @@ const STK=[
 function addStars(n){const before=rank();S.stars+=n;save();drawTop();const after=rank();if(after!==before)setTimeout(()=>{SFX.win();confetti();modal({art:ff(true,'grin'),title:L('升级啦！','Level up!'),zh:'{n}现在是：'+after.zh+'！',en:'{n} is now a '+after.en+'!'})},900)}
 function sticker(id){if(S.stk[id])return false;S.stk[id]=1;save();return true}
 
+/* ---------- badges: every mission has three stars to win; three stars make a badge ---------- */
+const GOAL={
+ done:{how:['完成任务。','Finish the mission.']},
+ drive:{art:'firetruck',how:['开车的时候，一下都不撞到。','Drive there without a bump.'],next:['下次开车一下都不撞，就能再得一颗星！','Next time, drive without a bump to win another star!']},
+ water:{art:'hydrant',how:['水用完以前，先去加水。','Fill up before the water runs out.'],next:['下次水用完以前，先点消防栓加水，就能再得一颗星！','Next time, tap the hydrant before the water runs out to win another star!']},
+ pat:{art:'kitten',how:['点一点小猫，告诉它别害怕。','Tap the kitten and tell it not to be scared.'],next:['下次点一点小猫，告诉它别害怕，就能再得一颗星！','Next time, tap the kitten to comfort it and win another star!']},
+ ext:{art:'extinguisher',how:['第一次就选对灭火器。','Pick the fire extinguisher the first time.'],next:['下次第一次就选对灭火器，就能再得一颗星！','Next time, pick the extinguisher first to win another star!']}};
+const BDG=[
+ {id:'house',art:'housefire',c:'#e63b2e',goals:['done','drive','water'],zh:'房子灭火',en:'House fire',win:['太棒了，{n}！你得到了房子灭火徽章！','Great job, {n}! You won the house fire badge!']},
+ {id:'kitten',art:'kittentree',c:'#ff8a3d',goals:['done','drive','pat'],zh:'救小猫',en:'Kitten rescue',win:['太棒了，{n}！你得到了救小猫徽章！','Great job, {n}! You won the kitten rescue badge!']},
+ {id:'car',art:'carfire',c:'#3aa7e8',goals:['done','drive','water'],zh:'汽车灭火',en:'Car fire',win:['太棒了，{n}！你得到了汽车灭火徽章！','Great job, {n}! You won the car fire badge!']},
+ {id:'tall',art:'towerfire',c:'#2850c8',goals:['done','drive','water'],zh:'大楼救援',en:'Tower rescue',win:['太棒了，{n}！你得到了大楼救援徽章！','Great job, {n}! You won the tower rescue badge!']},
+ {id:'kitchen',art:'panfire',c:'#a46bd6',goals:['done','drive','ext'],zh:'厨房灭火',en:'Kitchen fire',win:['太棒了，{n}！你得到了厨房灭火徽章！','Great job, {n}! You won the kitchen fire badge!']},
+ {id:'forest',art:'forestfire',c:'#1f9d55',goals:['done','drive','water'],zh:'森林灭火',en:'Forest fire',win:['太棒了，{n}！你得到了森林灭火徽章！','Great job, {n}! You won the forest fire badge!']},
+ {id:'driver',art:'firetruck',c:'#e63b2e',need:3,play:'drive',zh:'安全司机',en:'Safe driver',how:['开三次消防车，一下都不撞，就能得到安全司机徽章！','Drive three times without a bump to win the safe driver badge!'],win:['太棒了，{n}！你得到了安全司机徽章！','Great job, {n}! You won the safe driver badge!']},
+ {id:'fires',art:'hose',c:'#3aa7e8',need:30,play:'hose',zh:'灭火高手',en:'Fire buster',how:['扑灭三十团火，就能得到灭火高手徽章！','Put out thirty flames to win the fire buster badge!'],win:['太棒了，{n}！你得到了灭火高手徽章！','Great job, {n}! You won the fire buster badge!']},
+ {id:'rescue',art:'ladder',c:'#ffb020',need:9,play:'ladder',zh:'救援高手',en:'Rescue hero',how:['用云梯救九次，就能得到救援高手徽章！','Make nine ladder rescues to win the rescue hero badge!'],win:['太棒了，{n}！你得到了救援高手徽章！','Great job, {n}! You won the rescue hero badge!']},
+ {id:'brain',art:'phone000',c:'#3cc47c',need:9,play:'quiz',zh:'消防小博士',en:'Fire professor',how:['一次就答对九道题，就能得到消防小博士徽章！','Get nine questions right the first time to win the fire professor badge!'],win:['太棒了，{n}！你得到了消防小博士徽章！','Great job, {n}! You won the fire professor badge!']},
+ {id:'legend',art:'',c:'#e63b2e',need:6,zh:'消防大英雄',en:'Fire legend',how:['集齐六枚任务徽章，就能得到最大的消防大英雄徽章！','Win all six mission badges to get the biggest badge of all, the fire legend badge!'],win:['哇！六枚任务徽章都集齐了！{n}是消防大英雄！','Wow! You have all six mission badges! {n} is a fire legend!']}];
+const BM=BDG.filter(b=>b.goals),BK=BDG.filter(b=>!b.goals&&b.id!=='legend'),BL=BDG.find(b=>b.id==='legend'),bget=id=>BDG.find(b=>b.id===id);
+S.bd=S.bd||{};S.cnt=S.cnt||{};if(!S.bst){S.bst={};for(const b of BM)if(S.stk[b.id])S.bst[b.id]=[1,0,0]}
+const bcount=b=>Math.min(b.need,b.id==='legend'?BM.filter(m=>S.bd[m.id]).length:b.id==='brain'?S.kb.ok||0:S.cnt[b.id]||0);
+const bpips=b=>b.goals?(S.bst[b.id]||[0,0,0]):b.id==='legend'?BM.map(m=>S.bd[m.id]?1:0):[1,2,3].map(i=>bcount(b)>=b.need*i/3?1:0);
+const pips=a=>`<span class="pips">${a.map(x=>`<i class="${x?'on':''}">★</i>`).join('')}</span>`;
+const inner=s=>s.replace(/^<svg[^>]*>/,'').replace(/<\/svg>\s*$/,'');
+let mN=0;function medal(b){const u='md'+(++mN),pts=Array.from({length:32},(_,i)=>{const a=i*Math.PI/16,r=i%2?56:62;return(70+Math.cos(a)*r).toFixed(1)+','+(64+Math.sin(a)*r).toFixed(1)}).join(' ');
+ return`<svg class="md" viewBox="0 0 140 164"><defs><clipPath id="${u}"><circle cx="70" cy="64" r="43"/></clipPath></defs><path d="M40 100L22 156l22-8 14 14 14-52zM100 100l18 56-22-8-14 14-14-52z" fill="${b.c}"/><path d="M40 100l-9 28 27 30 8-30zM100 100l9 28-27 30-8-30z" fill="#000" opacity=".12"/><polygon points="${pts}" fill="#ffc83d" stroke="#d9a300" stroke-width="3" stroke-linejoin="round"/><circle cx="70" cy="64" r="47" fill="#fff" stroke="#e0ab14" stroke-width="3"/><g clip-path="url(#${u})">${b.art?`<g transform="translate(26 20) scale(.733)">${inner(ART[b.art])}</g>`:`<rect x="20" y="14" width="100" height="100" fill="#ffd9a0"/><g transform="translate(-2 -8) scale(1.2)">${inner(ff(true,'grin'))}</g>`}</g></svg>`}
+/* goal pictures with a star on each: b = mission badge, a = stars won, fresh = just won */
+const goalRow=(b,a,fresh=[])=>`<div class="goals">${b.goals.map((g,i)=>`<button class="goal ${a[i]?'on':''} ${fresh[i]?'new':''}" data-goal="${g}" style="--d:${i*0.45+0.3}s" aria-label="${esc(GOAL[g].how.join(' '))}"><span>${ART[GOAL[g].art||b.art]}</span><b>★</b></button>`).join('')}</div>`;
+document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-goal]');if(!g)return;ac();SFX.tap();say(...GOAL[g.dataset.goal].how)});
+let BQ=[];
+function bcheck(){for(const b of BDG)if(!S.bd[b.id]&&(b.goals?bpips(b).every(Boolean):bcount(b)>=b.need)){S.bd[b.id]=1;BQ.push(b)}save();return BQ.length}
+function celebrate(cb){const b=BQ.shift();if(!b){if(cb)cb();return}addStars(2);SFX.win();confetti();
+ modal({art:medal(b),title:tx('新徽章！','New badge!'),zh:b.win[0],en:b.win[1],extra:'<div class="bgain">+2 ★</div>',btns:[{zh:'太棒了！',en:'Yay!',fn:()=>celebrate(cb)}]})}
+/* a mission ended: keep the best of every star; returns what is new */
+function missionStars(id,got){const old=S.bst[id]||[0,0,0],now=old.map((x,i)=>x||got[i]?1:0);S.bst[id]=now;save();return{now,fresh:now.map((x,i)=>x&&!old[i]?1:0)}}
+function bump(id,n=1){S.cnt[id]=(S.cnt[id]||0)+n;save()}
+function openBadge(b){const got=S.bd[b.id],a=bpips(b),go=()=>{const k=b.play;if(k==='quiz')KB.run(5);else if(k)GAMES.free(k);else GAMES.mission(b.goals?b.id:BM.find(m=>!S.bd[m.id])?.id)};
+ modal({art:`<div class="${got?'':'mdoff'}">${medal(b)}</div>`,title:tx(b.zh+'徽章',b.en+' badge'),zh:got?b.win[0]:b.goals?'集齐三颗星，就能得到这枚徽章！':b.how[0],en:got?b.win[1]:b.goals?'Win all three stars to get this badge!':b.how[1],
+  extra:b.goals?goalRow(b,a):`${pips(a)}<div class="bnum">${bcount(b)} / ${b.need}</div>`,btns:[{zh:got?'再玩一次':'出发！',en:got?'Play again':'Let’s go!',fn:go},{zh:'关闭',en:'Close'}]});
+ if(!got&&b.goals)b.goals.forEach((g,i)=>{if(!a[i])say(...GOAL[g].how,true)})}
+
 /* ---------- modal, toast, confetti ---------- */
 const MQ=[];let MO=null;
-function modal(o){if(MO){MQ.push(o);return}MO=o;$('#mArt').innerHTML=o.art||'';$('#mTitle').innerHTML=o.title||'';$('#mText').innerHTML=(o.zh||o.en)?tx(o.zh||'',o.en||''):'';
+function modal(o){if(MO){MQ.push(o);return}MO=o;$('#mArt').innerHTML=o.art||'';$('#mTitle').innerHTML=o.title||'';$('#mText').innerHTML=(o.zh||o.en)?tx(o.zh||'',o.en||''):'';$('#mExtra').innerHTML=o.extra||'';
  const bs=o.btns||[{zh:'好的',en:'OK'}];$('#mBtns').innerHTML=bs.map((b,i)=>`<button class="btn ${i===0?'big':''}" data-m="${i}">${i===0?IC.play:''}${tx(b.zh,b.en)}</button>`).join('');
  $('#modal').hidden=false;if(o.speak!==false&&(o.zh||o.en))say(o.zh,o.en,o.queue)}
 $('#mBtns').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||!MO)return;SFX.tap();const o=MO,fn=(o.btns||[{}])[+b.dataset.m].fn;MO=null;$('#modal').hidden=true;if(fn)fn();if(MQ.length&&!MO)modal(MQ.shift())});
@@ -337,10 +396,10 @@ function confetti(){const cs=['#e63b2e','#ffc83d','#3aa7e8','#3cc47c','#ff8a3d']
 /* ---------- header / nav ---------- */
 function drawTop(){$('#h1').innerHTML=esc(L('{n} 小小消防员','{n} the Firefighter'));$('#brandFF').innerHTML=ff(true);const r=rank();$('#stars').innerHTML=`★ ${S.stars}<small>${esc(L(r.zh,r.en))}</small>`;
  $$('#langSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===S.lang)));$('#snd').innerHTML=S.sound?IC.sndOn:IC.sndOff;
- const N={home:['消防站','Station'],safe:['安全知识','Safety'],color:['涂颜色','Coloring'],stick:['贴纸','Stickers']};$$('#nav button').forEach(b=>{const n=N[b.dataset.go];b.innerHTML=IC[b.dataset.go]+`<span>${tx(n[0],n[1])}</span>`;b.setAttribute('aria-current',String(b.dataset.go===scr))})}
+ const N={home:['消防站','Station'],safe:['安全知识','Safety'],color:['涂颜色','Coloring'],stick:['徽章','Badges']};$$('#nav button').forEach(b=>{const n=N[b.dataset.go];b.innerHTML=IC[b.dataset.go]+`<span>${tx(n[0],n[1])}</span>`;b.setAttribute('aria-current',String(b.dataset.go===scr))})}
 let scr='home';
 function show(n){scr=n;$$('.screen').forEach(s=>s.hidden=s.id!=='s-'+n);({home:renderHome,safe:renderSafe,color:renderColor,stick:renderStick})[n]();drawTop()}
-$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;SFX.tap();show(b.dataset.go)});
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;SFX.tap();show(b.dataset.go);if(b.dataset.go==='stick'&&bcheck()){show('stick');celebrate()}});
 $('#langSeg').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;S.lang=b.dataset.l;save();SFX.tap();show(scr);if(S.lang==='zh')say('好的，现在说中文。');else if(S.lang==='en')say('','OK, English now.');else say('好的，中文和英文一起说。','Chinese and English together.')});
 $('#snd').addEventListener('click',()=>{S.sound=!S.sound;save();if(!S.sound){vstop();siren(false);water(false)}drawTop();if(S.sound)SFX.ding()});
 
@@ -407,8 +466,12 @@ $('#s-color').addEventListener('click',e=>{const p=e.target.closest('[data-p]'),
   if(++CN===12&&sticker('color')){addStars(2);confetti();toast(L('得到贴纸：小画家！','New sticker: Little artist!'));say('好漂亮！得到一张贴纸！','Beautiful! You won a sticker!')}}});
 
 /* ---------- stickers + grown-ups ---------- */
-function renderStick(){const r=rank(),nx=RANKS.find(x=>x.min>S.stars),pct=nx?Math.round((S.stars-r.min)/(nx.min-r.min)*100):100,n=STK.filter(s=>S.stk[s.id]).length;
- $('#s-stick').innerHTML=`<div class="wrap"><div class="rank">${ff(true,'grin')}<div style="flex:1"><b>${esc(L(r.zh,r.en))}</b>${tx(`★ ${S.stars} 颗星 · 贴纸 ${n}/${STK.length}`,`★ ${S.stars} stars · stickers ${n}/${STK.length}`)}<div class="bar"><i style="width:${pct}%"></i></div></div></div>
+const btile=b=>{const g=S.bd[b.id];return`<button class="bt ${g?'got':'off'}" data-bd="${b.id}"><span class="ic">${medal(b)}</span>${pips(bpips(b))}<span>${tx(b.zh,b.en)}</span></button>`};
+function renderStick(){const r=rank(),nx=RANKS.find(x=>x.min>S.stars),pct=nx?Math.round((S.stars-r.min)/(nx.min-r.min)*100):100,n=STK.filter(s=>S.stk[s.id]).length,nb=BDG.filter(b=>S.bd[b.id]).length;
+ $('#s-stick').innerHTML=`<div class="wrap"><div class="rank">${ff(true,'grin')}<div style="flex:1"><b>${esc(L(r.zh,r.en))}</b>${tx(`★ ${S.stars} 颗星 · 徽章 ${nb}/${BDG.length} · 贴纸 ${n}/${STK.length}`,`★ ${S.stars} stars · badges ${nb}/${BDG.length} · stickers ${n}/${STK.length}`)}<div class="bar"><i style="width:${pct}%"></i></div></div></div>
+ <h2 class="sec">${tx('任务徽章','Mission badges')}</h2><div class="bgrid m">${BM.map(btile).join('')}</div>
+ <h2 class="sec">${tx('本领徽章','Skill badges')}</h2><div class="bgrid k">${BK.map(btile).join('')}${btile(BL)}</div>
+ <h2 class="sec">${tx('贴纸','Stickers')}</h2>
  <div class="stk">${STK.map(s=>`<button class="st ${S.stk[s.id]?'':'off'}" data-k="${s.id}"><span class="ic">${ART[s.art]}</span>${tx(s.zh,s.en)}</button>`).join('')}</div>
  <details class="parent"><summary>${tx('家长区','Grown-ups')}</summary>
  <label for="pName">${L('名字','Name')}</label><div class="prow"><select id="pName"><option ${S.name==='Felix'?'selected':''}>Felix</option></select></div>
@@ -416,11 +479,12 @@ function renderStick(){const r=rank(),nx=RANKS.find(x=>x.min>S.stars),pct=nx?Mat
  <label for="pGate">${L('游戏失败后要先答对一道题','Answer a question after a game over')}</label><div class="prow"><select id="pGate"><option value="1" ${S.gate?'selected':''}>${L('打开','On')}</option><option value="0" ${S.gate?'':'selected'}>${L('关闭','Off')}</option></select></div>
  <p style="font-size:15px;color:var(--mute)">${tx('安全知识里用的是澳大利亚的紧急电话三个零（000）。','The safety tips use Australia’s emergency number, triple zero (000).')}</p>
  <div class="prow"><button class="btn" data-v="reset">${L('清空进度','Reset progress')}</button></div></details></div>`}
-$('#s-stick').addEventListener('click',e=>{const s=e.target.closest('[data-k]'),v=e.target.closest('[data-v]');
+$('#s-stick').addEventListener('click',e=>{const bd=e.target.closest('[data-bd]');if(bd){ac();SFX.tap();openBadge(bget(bd.dataset.bd));return}
+ const s=e.target.closest('[data-k]'),v=e.target.closest('[data-v]');
  if(s){const k=STK.find(x=>x.id===s.dataset.k);SFX.tap();if(S.stk[k.id])say(k.zh+'贴纸！',k.en+' sticker!');else say('这张贴纸还没得到，快去出警吧！','You haven’t won this sticker yet. Let’s answer a call!');return}
  if(!v)return;
- if(v.dataset.v==='chk'){const a=ac();SFX.win();VX.last='';VX.err='';say('你好！我是消防员{n}！','Hi! I am Firefighter {n}!');$('#sndInfo').textContent='…';setTimeout(()=>{const o=$('#sndInfo');if(!o)return;o.textContent=`${L('音频','Audio')}: ${a?a.state:'none'} · ${L('录音','Clips')}: ${window.VOX?Object.keys(VOX.k).length:0} · ${VX.last==='clip'?L('自然人声 ✓','natural voice ✓'):VX.last==='device'?L('iPad 自带声音','iPad voice'):'—'}${VX.err?' · '+VX.err:''} · 12-18b`},2500);return}
- if(v.dataset.v==='reset'){modal({title:L('清空所有进度？','Reset all progress?'),btns:[{zh:'不要',en:'No'},{zh:'清空',en:'Reset',fn:()=>{S.stars=0;S.stk={};S.heard={};S.cols={};S.kb={seen:[],ok:0};S.mi=0;save();show('stick')}}]})}});
+ if(v.dataset.v==='chk'){const a=ac();SFX.win();VX.last='';VX.err='';say('你好！我是消防员{n}！','Hi! I am Firefighter {n}!');$('#sndInfo').textContent='…';setTimeout(()=>{const o=$('#sndInfo');if(!o)return;o.textContent=`${L('音频','Audio')}: ${a?a.state:'none'} · ${L('录音','Clips')}: ${window.VOX?Object.keys(VOX.k).length:0} · ${VX.last==='clip'?L('自然人声 ✓','natural voice ✓'):VX.last==='device'?L('iPad 自带声音','iPad voice'):'—'}${VX.err?' · '+VX.err:''} · 12-26a`},2500);return}
+ if(v.dataset.v==='reset'){modal({title:L('清空所有进度？','Reset all progress?'),btns:[{zh:'不要',en:'No'},{zh:'清空',en:'Reset',fn:()=>{S.stars=0;S.stk={};S.heard={};S.cols={};S.kb={seen:[],ok:0};S.mi=0;S.bst={};S.bd={};S.cnt={};save();show('stick')}}]})}});
 $('#s-stick').addEventListener('change',e=>{const t=e.target;if(t.id==='vNat'){S.vnat=t.value==='1';save();vstop();say('你好！我是消防员{n}！','Hi! I am Firefighter {n}!')}if(t.id==='pGate'){S.gate=t.value==='1';save()}});
 
 /* ---------- fire safety quiz: spoken, picture answers, wrong picks fade ---------- */
@@ -457,7 +521,7 @@ function ask(cb,intro,gate){if(QC)return;const q=qChoose();QC={q,cb,gate,order:s
 function gate(cb,intro){if(!S.gate){cb();return}ask(cb,intro||['哎呀！','Oops!'],true)}
 qb.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||!QC)return;ac();const k=b.dataset.k,q=QC.q;
  if(k==='say'){SFX.tap();qRead();return}
- if(k==='go'){SFX.tap();vstop();const cb=QC.cb;QC=null;qb.hidden=true;qb.innerHTML='';if(cb)cb();return}
+ if(k==='go'){SFX.tap();vstop();const cb=QC.cb;QC=null;qb.hidden=true;qb.innerHTML='';bcheck();celebrate(cb);return}
  if(k[0]==='o'&&!QC.done){const o=QC.order[+k.slice(1)];vstop();qHl(-1);
   if(o===q.a){QC.done=true;SFX.win();confetti();if(QC.first){S.kb.ok++;addStars(1)}save();qRender();say('答对了！','You got it!');say(q.w[0],q.w[1],true)}
   else{QC.first=false;QC.gone.add(o);SFX.no();b.classList.add('shake');setTimeout(()=>{if(QC&&!QC.done)qRender()},420);say('不对哦，再想想！','Not that one. Think again!')}}});
@@ -473,11 +537,11 @@ document.addEventListener('touchstart',e=>{if(e.touches.length>1){e.preventDefau
 /* ---------- start ---------- */
 $('#introFF').innerHTML=ff(true,'grin');$('#introT').innerHTML=esc(L('{n} 小小消防员','{n} the Firefighter'));$('#introP').innerHTML=tx('小小消防员，准备好了吗？','Little firefighter, are you ready?');$('#goBtn').innerHTML=tx('出发！','Let’s go!');
 $('#goBtn').addEventListener('click',()=>{ac();$('#intro').hidden=true;SFX.horn();say('你好，{n}！今天你是消防员。听到警铃，我们就出发！','Hi {n}! Today you are a firefighter. When the bell rings, we go!')});
-window.FX={S,save,say,cue,hush:vstop,SFX,tone,siren,water,ac,L,tx,esc,ff,ART,IC,modal,toast,confetti,addStars,sticker,gate,show,pick,shuffle,TRUCKSIDE,get scr(){return scr},isModal:()=>!!MO};
+window.FX={GOAL,bget,goalRow,pips,bpips,bcount,medal,bcheck,celebrate,missionStars,bump,S,save,say,cue,hush:vstop,SFX,tone,siren,water,ac,L,tx,esc,ff,ART,IC,modal,toast,confetti,addStars,sticker,gate,show,pick,shuffle,TRUCKSIDE,get scr(){return scr},isModal:()=>!!MO};
 show('home');
 })();
 </script>
-<script src="vox/index.js?v=12182121"></script>
-<script src="games.js?v=20261218b"></script>
+<script src="vox/index.js?v=12262115"></script>
+<script src="games.js?v=20261226a"></script>
 </body>
 </html>

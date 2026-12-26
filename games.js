@@ -32,6 +32,12 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .ppage h2 small{font-size:.55em}
 .ppage p{margin:0;font-size:clamp(20px,2.8vw,28px);font-weight:800;line-height:1.25;max-width:900px}
 .ppage .bigart{width:min(28vh,260px)}
+.ppage .bigart.sm{width:min(19vh,190px)}
+.ppage .bigart.sm svg{max-height:24vh}
+.ppage .skill{display:flex;align-items:center;gap:20px;background:#fff;border-radius:26px;padding:12px 26px;box-shadow:0 5px 0 var(--line)}
+.ppage .skill svg{width:min(14vh,120px);height:auto}
+.ppage .skill .pips{font-size:46px}
+.ppage .skill b{display:block;font-size:26px;color:#24304d}
 .ppage .bigart svg{width:100%;height:auto;display:block}
 .ppage .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 .ppage.ring{animation:alb .5s steps(2) infinite}
@@ -143,12 +149,12 @@ const MIS={
  forest:{art:'forestfire',zh:'紧急情况！森林里着火了！',en:'Emergency! There is a fire in the forest!',steps:['alarm','gear','drive','hose','done'],sc:'forest',
   ty:['森林的火灭了！小动物们都安全了！','The forest fire is out! All the animals are safe!']}};
 const ORDER=['house','kitten','car','tall','kitchen','forest'];
-function mission(id){F.ac();id=id||ORDER[(S.mi||0)%ORDER.length];S.mi=(S.mi||0)+1;F.save();M={id,m:MIS[id],i:0};open();runStep()}
+function mission(id){F.ac();if(!id){id=ORDER[(S.mi||0)%ORDER.length];S.mi=(S.mi||0)+1;F.save()}M={id,m:MIS[id],i:0};open();runStep()}
 function free(kind){F.ac();const sc={hose:F.pick(['house','car','forest','tower']),ladder:F.pick(['tree','tower']),drive:'house',gear:''}[kind];M={free:kind,sc,i:0,m:{steps:[kind,'reward'],sc,art:{house:'housefire',car:'carfire',forest:'forestfire',tower:'towerfire',tree:'kittentree'}[sc]||'firetruck'}};open();runStep()}
 function nextStep(){if(!M)return;M.i++;runStep()}
 function runStep(){const st=M.m.steps[M.i];({alarm,gear,drive,hose,ladder,tool,done:missionDone,reward})[st]()}
 
-function alarm(){const m=M.m;page(`<div class="bigart">${ART[m.art]}</div><h2>${tx('叮铃铃！出警啦！','Ring ring! Emergency!')}</h2><p>${tx(m.zh,m.en)}</p><button class="gobig" id="goM">${tx('出发！','Let’s go!')}</button>`,'ring');pT.innerHTML='';
+function alarm(){const m=M.m;page(`<div class="bigart">${ART[m.art]}</div><h2>${tx('叮铃铃！出警啦！','Ring ring! Emergency!')}</h2><p>${tx(m.zh,m.en)}</p>${F.goalRow(F.bget(M.id),S.bst[M.id]||[0,0,0])}<button class="gobig" id="goM">${tx('出发！','Let’s go!')}</button>`,'ring');pT.innerHTML='';
  SFX.bell();setTimeout(()=>{if(M&&M.m===m&&!pP.hidden)SFX.bell()},1200);say('叮铃铃！出警啦！','Ring ring! Emergency!');say(m.zh,m.en,true);
  $('#goM').onclick=()=>{SFX.horn();pP.className='ppage';nextStep()}}
 
@@ -193,13 +199,13 @@ function drive(){const m=M.m,dest={house:HOUSE,tree:TREE,car:CAR,tower:TOWER,kit
   g.obs=g.obs.filter(o=>o.x>-W*0.3);
   if(g.d<D*V()-W*1.2){g.next-=dt*sp;if(g.next<=0){g.next=2.1+Math.random()*1.4;const car=Math.random()<0.5;g.obs.push(car?{type:'car',x:W+20,w:tw*0.75,h:tw*0.375,col:Math.floor(Math.random()*5),out:0}:{type:'cone',x:W+20,w:tw*0.2,h:tw*0.2})}}
   for(const o of g.obs){if(o.hit||o.out)continue;const over=o.x<front-tw*0.05&&o.x+o.w>x0+tw*0.05;
-   if(over&&(o.type==='car'||g.jh<o.h*0.5)){o.hit=1;if(o.type==='car')o.out=0.01;g.hearts--;g.shake=0.45;g.slow=0.9;SFX.crash();hud();
+   if(over&&(o.type==='car'||g.jh<o.h*0.5)){o.hit=1;g.bump=1;if(o.type==='car')o.out=0.01;g.hearts--;g.shake=0.45;g.slow=0.9;SFX.crash();hud();
     if(o.type==='cone'&&!g.teach.cone){g.teach.cone=S.tCone=1;F.save()}
     if(g.hearts<=0){g.arrived=0;G={draw:g.draw};F.siren(false);setTimeout(()=>F.gate(()=>{if(M)drive()},['消防车撞坏了！','The fire truck broke down!']),700);return}
     say('哎呀，撞到了！','Oops, a bump!')}
    if(o.type==='cone'&&!g.teach.cone&&o.x+o.w<x0){g.teach.cone=S.tCone=1;F.save();say('跳过去了！真棒！','You jumped over it! Great!')}}
   if(Math.floor(g.t*4)!==Math.floor((g.t-dt)*4))hud();
-  if(g.d>=D*V()){g.d=D*V();g.arrived=0.01;F.siren(false);SFX.horn();say('到了！快下车！','We’re here! Everybody out!');hud()}};
+  if(g.d>=D*V()){g.d=D*V();g.arrived=0.01;M.clean=!g.bump;if(M.clean){F.bump('driver');F.toast('★ '+L('一下都没撞！','Not a single bump!'))}F.siren(false);SFX.horn();say('到了！快下车！','We’re here! Everybody out!');hud()}};
  g.draw=()=>{const tw=Math.min(W*0.3,H*0.6),x0=W*0.06,gy=H*0.8,d=g.d,t=g.t;c.save();if(g.shake>0)c.translate(Math.sin(t*70)*8*K,0);
   sky(t);for(let i=0;i<4;i++){const x=((i*420-d*0.06)%(W+500)+W+500)%(W+500)-200;cloud(x,H*(0.12+0.06*(i%2)),K*1.1)}
   for(let i=0;i<14;i++){const span=W*1.6,x=((i*span/14-d*0.25)%span+span)%span-120*K,bh=H*(0.16+0.1*((i*7)%5)/5);c.fillStyle=['#b9c7e6','#a8b8dc','#c7d2ec'][i%3];c.fillRect(x,gy-bh,100*K,bh);c.fillStyle='rgba(255,255,255,.55)';for(let r=0;r<bh/(30*K)-1;r++)c.fillRect(x+16*K,gy-bh+12*K+r*30*K,22*K,14*K),c.fillRect(x+60*K,gy-bh+12*K+r*30*K,22*K,14*K)}
@@ -219,7 +225,7 @@ const SC={
  tower:{im:TOWER,mw:0.36,mh:0.76,fires:[[TWIN[2][0],TWIN[2][1]],[TWIN[7][0],TWIN[7][1]],[TWIN[9][0],TWIN[9][1]],[TWIN[14][0],TWIN[14][1]]]},
  kitchen:{im:STOVE,mw:0.5,mh:0.42,fires:[[0.6,0.2],[0.69,0.17],[0.78,0.2]],foam:1}};
 function hose(){const key=M.m.sc==='tree'?'house':M.m.sc,s=SC[key],foam=!!s.foam;
- canvasMode(foam?tx('用灭火器喷泡沫！','Spray the foam!'):tx('喷水灭火！','Spray the water!'));
+ M.dry=M.full=0;canvasMode(foam?tx('用灭火器喷泡沫！','Spray the foam!'):tx('喷水灭火！','Spray the water!'));
  const g={kind:'hose',t:0,tank:100,on:false,tx:0,ty:0,drops:[],smoke:[],steam:[],fires:s.fires.map((p,i)=>({fx:p[0],fy:p[1],f:0.85+Math.random()*0.25,re:0,sd:i*1.7})),idle:0,fill:0,said:{},won:0};G=g;
  const start=g.fires.reduce((a,b)=>a+b.f,0);
  say(foam?'按住屏幕，用灭火器喷泡沫，把火盖住！':'用手指按住屏幕，往火上喷水！',foam?'Hold your finger on the screen to spray foam on the fire!':'Hold your finger on the screen to spray water on the fire!');
@@ -227,16 +233,16 @@ function hose(){const key=M.m.sc==='tree'?'house':M.m.sc,s=SC[key],foam=!!s.foam
  const lay=()=>{const gy=H*0.84,fs=H*0.3/170,fx=W*0.2,box=(()=>{let h=H*s.mh,w=h*(s.im.naturalWidth/s.im.naturalHeight||1.2);if(w>W*s.mw){w=W*s.mw;h=w/(s.im.naturalWidth/s.im.naturalHeight||1.2)}if(gy-h<86)h=gy-86,w=h*(s.im.naturalWidth/s.im.naturalHeight||1.2);return{x:W*0.97-w,y:gy-h,w,h}})();
   return{gy,fs,fx,box,nx:fx+34*fs+28*fs,ny:gy-48*fs-8*fs,hx:W*0.36,hy:gy,hh:H*0.13}};
  const pos=f=>{const b=lay().box;return[b.x+f.fx*b.w,b.y+f.fy*b.h]};
- g.pdown=(x,y)=>{const l=lay();if(!foam&&Math.hypot(x-l.hx,y-(l.hy-l.hh/2))<l.hh*0.75){if(g.tank<100&&!g.fill){g.fill=1.4;F.water(false);g.on=false;SFX.tap();say('加水啦！','Filling up!')}return}
+ g.pdown=(x,y)=>{const l=lay();if(!foam&&Math.hypot(x-l.hx,y-(l.hy-l.hh/2))<l.hh*0.75){if(g.tank<100&&!g.fill){if(g.tank>0&&!M.dry&&!M.full){M.full=1;if(!M.free)F.toast('★ '+L('加水成功！','Filled up in time!'))}g.fill=1.4;F.water(false);g.on=false;SFX.tap();say('加水啦！','Filling up!')}return}
   g.on=true;g.tx=x;g.ty=y;g.idle=0};
  g.pmove=(x,y)=>{if(g.on){g.tx=x;g.ty=y}};g.pup=()=>{g.on=false;F.water(false)};
  g.update=dt=>{g.t+=dt;const l=lay(),R=95*K;
   if(g.won){g.won+=dt;if(g.won>2.4&&!g.fin){g.fin=1;nextStep()}}
   if(g.fill>0){g.fill-=dt;g.tank=Math.min(100,g.tank+dt*75);if(g.fill<=0){g.fill=0;g.tank=100;SFX.ding();say('水加满了！','Full of water!')}hud()}
   const spraying=g.on&&!g.won&&(foam||g.tank>0)&&!g.fill;
-  if(spraying){F.water(true,foam);if(!foam){g.tank=Math.max(0,g.tank-dt*6);if(Math.floor(g.tank)%4===0)hud();if(g.tank<=0){F.water(false);hud();say('没水了！点一下消防栓，加满水！','Out of water! Tap the hydrant to fill up!')}}
+  if(spraying){F.water(true,foam);if(!foam){g.tank=Math.max(0,g.tank-dt*6);if(Math.floor(g.tank)%4===0)hud();if(g.tank<=0){M.dry=1;F.water(false);hud();say('没水了！点一下消防栓，加满水！','Out of water! Tap the hydrant to fill up!')}}
    for(let i=0;i<4;i++){const T=0.42,gr=H*2,jx=(Math.random()-0.5)*20*K,jy=(Math.random()-0.5)*20*K;g.drops.push({x:l.nx,y:l.ny,vx:(g.tx+jx-l.nx)/T,vy:(g.ty+jy-l.ny)/T-0.5*gr*T,gr,life:T})}
-   for(const f of g.fires){if(f.f<=0)continue;const[px,py]=pos(f);if(Math.hypot(g.tx-px,g.ty-(py-f.f*30*K))<R+f.f*30*K){f.f-=dt*(foam?0.75:0.6);if(Math.random()<0.3)g.steam.push({x:px+(Math.random()-0.5)*40*K,y:py-30*K,r:12*K,life:1});if(f.f<=0){f.f=0;f.re=0;SFX.hiss()}}}}
+   for(const f of g.fires){if(f.f<=0)continue;const[px,py]=pos(f);if(Math.hypot(g.tx-px,g.ty-(py-f.f*30*K))<R+f.f*30*K){f.f-=dt*(foam?0.75:0.6);if(Math.random()<0.3)g.steam.push({x:px+(Math.random()-0.5)*40*K,y:py-30*K,r:12*K,life:1});if(f.f<=0){f.f=0;f.re=0;F.bump('fires');SFX.hiss()}}}}
   else if(!g.on||g.won)F.water(false);
   if(!g.on&&!g.won)g.idle+=dt;
   for(const f of g.fires){if(f.f>0){f.f=Math.min(1.25,f.f+dt*0.035);if(Math.random()<dt*4*f.f){const[px,py]=pos(f);g.smoke.push({x:px+(Math.random()-0.5)*20*K,y:py-f.f*60*K,r:(10+Math.random()*10)*K,vy:-(30+Math.random()*30)*K,life:2.2})}}
@@ -252,9 +258,9 @@ function hose(){const key=M.m.sc==='tree'?'house':M.m.sc,s=SC[key],foam=!!s.foam
   if(key==='kitchen'){c.fillStyle='#fff3dc';c.fillRect(0,0,W,H);c.strokeStyle='#f1dcb8';c.lineWidth=2;for(let y=0;y<l.gy;y+=48*K)for(let x=(y/48/K%2)*24*K;x<W;x+=48*K)c.strokeRect(x,y,48*K,48*K);c.fillStyle='#c9a77a';c.fillRect(0,l.gy,W,H)}
   else{sky(t);cloud(W*0.1,H*0.16,K);cloud(W*0.45,H*0.1,K*0.8);ground(l.gy);if(!foam)truck(-Math.min(W*0.3,H*0.6)*0.45,l.gy,Math.min(W*0.3,H*0.6),true,t)}
   img(s.im,b.x,b.y,b.w,b.h);
-  if(!foam){const hw=l.hh*0.66;c.save();if(g.tank<=0&&!g.fill){c.shadowColor='#ffc83d';c.shadowBlur=30*Math.abs(Math.sin(t*5))}img(HYD,l.hx-hw/2,l.hy-l.hh,hw,l.hh);c.restore();
+  if(!foam){const hw=l.hh*0.66;c.save();if(g.tank<(M&&!M.free&&!M.full?75:1)&&!g.fill&&!g.won){c.shadowColor='#ffc83d';c.shadowBlur=30*Math.abs(Math.sin(t*5))}img(HYD,l.hx-hw/2,l.hy-l.hh,hw,l.hh);c.restore();
    if(g.fill>0){c.fillStyle='rgba(58,167,232,.8)';for(let i=0;i<5;i++)circ(l.hx+(Math.random()-0.5)*20*K,l.hy-l.hh*0.6-Math.random()*20*K,5*K),c.fill()}
-   if(g.tank<=0&&!g.fill){c.fillStyle='#24304d';c.font=`800 ${40*K}px sans-serif`;c.textAlign='center';c.fillText('👆',l.hx,l.hy-l.hh-14*K-10*K*Math.abs(Math.sin(t*5)))}}
+   if((g.tank<=0||g.tank<75&&M&&!M.free&&!M.full&&!M.dry&&!g.won)&&!g.fill){c.fillStyle='#24304d';c.font=`800 ${40*K}px sans-serif`;c.textAlign='center';c.fillText('👆',l.hx,l.hy-l.hh-14*K-10*K*Math.abs(Math.sin(t*5)))}}
   for(const f of g.fires){const[px,py]=pos(f);flame(px,py,f.f*42*K,t,f.sd)}
   for(const p of g.smoke){c.fillStyle=`rgba(90,90,100,${0.35*p.life/2.2})`;circ(p.x,p.y,p.r);c.fill()}
   for(const p of g.steam){c.fillStyle=`rgba(255,255,255,${0.7*p.life})`;circ(p.x,p.y,p.r);c.fill()}
@@ -279,14 +285,17 @@ function ladder(){const tree=M.m.sc==='tree';
  const lay=()=>{const gy=H*0.84,tw=Math.min(W*0.34,H*0.62),tx0=W*0.06,px=tx0+tw*0.32,py=gy-tw*0.43;const im=tree?TREE:TOWER;let h=H*(tree?0.76:0.8),w=h*(im.naturalWidth/im.naturalHeight||0.6);if(gy-h<80)h=gy-80,w=h*(im.naturalWidth/im.naturalHeight||0.6);const bx=W*0.97-w;return{gy,tw,tx0,px,py,im,box:{x:bx,y:gy-h,w,h},Lmin:tw*0.35}};
  const tpos=o=>{const b=lay().box;return[b.x+o.fx*b.w,b.y+o.fy*b.h]};
  const aim=()=>{const l=lay(),o=g.tg[Math.min(g.ti,g.tg.length-1)],[x,y]=tpos(o),ty=y+(tree?50:60)*K;return{a:Math.atan2(ty-l.py,x-80*K-l.px),Lt:Math.hypot(x-80*K-l.px,ty-l.py)}};
+ /* tap the kitten to comfort it, wherever it is */
+ const catAt=()=>{const l=lay();if(g.saved.length){const s=60*K;return[l.tx0+l.tw+30*K+s/2,l.gy-s/2]}if(g.ph==='go'){const[x,y]=tpos(g.tg[0]);return[x,y-20*K]}const{a}=aim();return[l.px+Math.cos(a)*g.L+44*K,l.py+Math.sin(a)*g.L-20*K]};
+ if(tree){M.pat=0;g.pdown=(x,y)=>{const[cx,cy]=catAt();if(Math.hypot(x-cx,y-cy)>Math.max(70,95*K))return;g.love=1.6;SFX.meow();if(!M.pat){M.pat=1;say('别怕，小猫！我来救你！','Don’t be scared, kitten! I’m here to help!')}}}
  g.press=(a,dn)=>{if(a==='up'||a==='down'){g.hold=dn?(a==='up'?1:-1):0;if(dn)hint('up',false)}};
- g.update=dt=>{g.t+=dt;const l=lay(),{Lt}=aim();if(!g.L)g.L=l.Lmin;
+ g.update=dt=>{g.t+=dt;if(g.love>0)g.love-=dt;const l=lay(),{Lt}=aim();if(!g.L)g.L=l.Lmin;
   if(g.ph==='go'){g.L=Math.max(l.Lmin,Math.min(Lt*1.35,g.L+g.hold*H*0.32*dt));if(g.hold&&Math.random()<dt*8)F.tone(180+g.L/H*200,0.05,'square',0,0.03);
    if(Math.abs(g.L-Lt)<H*0.05){g.ph='grab';g.tip=0;g.hold=0;SFX.ding();say('抓住了！','Got you!');if(g.tg[g.ti].cat)SFX.meow()}
    else if(g.L>Lt+H*0.1&&!g.said.hi){g.said.hi=1;hint('down',true);say('太高了，往下一点！','Too high! Go down a little.')}
    if(g.L<Lt)hint('down',false)}
   else if(g.ph==='grab'){g.tip+=dt;if(g.tip>1.1){g.ph='back';g.tip=0}}
-  else if(g.ph==='back'){g.L=Math.max(l.Lmin,g.L-H*0.45*dt);if(g.L<=l.Lmin){g.saved.push(g.tg[g.ti]);g.ti++;g.said.hi=0;hint('down',false);
+  else if(g.ph==='back'){g.L=Math.max(l.Lmin,g.L-H*0.45*dt);if(g.L<=l.Lmin){g.saved.push(g.tg[g.ti]);F.bump('rescue');g.ti++;g.said.hi=0;hint('down',false);
    if(g.tg[g.saved.length-1].cat){SFX.meow();say('小猫说：喵喵，谢谢你！','The kitten says: Meow, thank you!')}else say('谢谢你！','Thank you!');
    if(g.ti>=g.tg.length){g.ph='done';g.tip=0;SFX.win();F.confetti();say('全部救下来了！','Everyone is safe!',true)}else{g.ph='go';say('还有人！继续救！','Someone else needs help!',true)}}}
   else if(g.ph==='done'){g.tip+=dt;if(g.tip>2.6&&!g.fin){g.fin=1;nextStep()}}};
@@ -303,25 +312,33 @@ function ladder(){const tree=M.m.sc==='tree';
   const fs=K*0.72;felix(ex-10*K,ey+44*K,fs);
   if(g.ph==='grab'||g.ph==='back'){const o=g.tg[g.ti];if(o){const s=o.cat?60*K:H*0.11;img(o.im,ex+14*K,ey-s*0.8,o.cat?s:s*0.6,s)}}
   c.fillStyle='#e63b2e';rr(ex-56*K,ey-14*K,112*K,50*K,9*K);c.fill();c.fillStyle='#ffc83d';c.fillRect(ex-56*K,ey,112*K,8*K);
-  g.saved.forEach((o,i)=>{const s=o.cat?60*K:H*0.13,x=l.tx0+l.tw+30*K+i*70*K;img(o.im,x,l.gy-s-Math.abs(Math.sin(t*6+i))*12*K,o.cat?s:s*0.6,s)})};}
+  g.saved.forEach((o,i)=>{const s=o.cat?60*K:H*0.13,x=l.tx0+l.tw+30*K+i*70*K;img(o.im,x,l.gy-s-Math.abs(Math.sin(t*6+i))*12*K,o.cat?s:s*0.6,s)});
+  if(tree){const[cx,cy]=catAt();c.textAlign='center';if(g.love>0){c.fillStyle='#ff5a7a';for(let i=0;i<3;i++){const q=(1.6-g.love)/1.6;c.globalAlpha=Math.max(0,1-q);c.font=`800 ${(34+i*8)*K}px sans-serif`;c.fillText('♥',cx+(i-1)*34*K,cy-(40+q*70+i%2*14)*K)}c.globalAlpha=1}
+   else if(!M||!M.pat){c.fillStyle='#24304d';c.font=`800 ${44*K}px sans-serif`;c.fillText('👆',cx,cy+78*K+8*K*Math.abs(Math.sin(t*5)))}}};}
 
 /* kitchen: water on a pan fire is dangerous, so pick the extinguisher */
 const BUCKET=`<svg viewBox="0 0 120 120">${BG('#e4ecff')}<path d="M30 44h60l-8 56H38z" fill="#9aa1b5"/><ellipse cx="60" cy="44" rx="30" ry="9" fill="#3aa7e8"/><path d="M32 44q28-40 56 0" stroke="#5a6585" stroke-width="4" fill="none"/><path d="M84 30l14 6" stroke="#e63b2e" stroke-width="7" stroke-linecap="round"/><path d="M80 22l22 22M102 22L80 44" stroke="#e63b2e" stroke-width="6" stroke-linecap="round"/></svg>`;
-function tool(){const opts=F.shuffle(['ext','bucket']);page(`<div class="bigart">${ART.panfire}</div><p>${tx('油锅着火了，不能用水浇！消防员用什么？','Never put water on a pan fire! What does a firefighter use?')}</p><div class="chs">${opts.map(o=>`<button data-o="${o}" aria-label="${o}">${o==='ext'?ART.extinguisher:BUCKET}</button>`).join('')}</div>`);
+function tool(){M.wrong=0;const opts=F.shuffle(['ext','bucket']);page(`<div class="bigart">${ART.panfire}</div><p>${tx('油锅着火了，不能用水浇！消防员用什么？','Never put water on a pan fire! What does a firefighter use?')}</p><div class="chs">${opts.map(o=>`<button data-o="${o}" aria-label="${o}">${o==='ext'?ART.extinguisher:BUCKET}</button>`).join('')}</div>`);
  pT.innerHTML=tx('选一选','Choose');say('油锅着火了，不能用水浇！消防员用什么？','Never put water on a pan fire! What does a firefighter use?');
  opts.forEach((o,i)=>{F.cue(()=>pP.querySelectorAll('.chs button').forEach((b,j)=>b.classList.toggle('hl',j===i)));o==='ext'?say('灭火器','Fire extinguisher',true):say('一桶水','A bucket of water',true)});F.cue(()=>pP.querySelectorAll('.chs button').forEach(b=>b.classList.remove('hl')));
  pP.onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;F.hush();pP.querySelectorAll('.chs button').forEach(x=>x.classList.remove('hl'));
-  if(b.dataset.o==='bucket'){SFX.no();b.classList.add('no');say('不对！水会让油锅的火变得更大！','No! Water makes a pan fire even bigger!')}
+  if(b.dataset.o==='bucket'){M.wrong=1;SFX.no();b.classList.add('no');say('不对！水会让油锅的火变得更大！','No! Water makes a pan fire even bigger!')}
   else{b.classList.add('ok');pP.onclick=null;SFX.win();say('对了！用灭火器！','Yes! The fire extinguisher!');setTimeout(()=>{if(M){pP.innerHTML='';nextStep()}},2200)}}}
 
-function missionDone(){const m=M.m,id=M.id,first=F.sticker(id);F.addStars(3);SFX.win();F.confetti();
- page(`<div class="bigart">${F.ff(true,'grin')}</div><h2>${tx('任务完成！','Mission complete!')}</h2><p>${tx(m.ty[0],m.ty[1])}</p><div class="gain">+3 ★${first?' · '+esc(L('新贴纸！','New sticker!')):''}</div><div class="row"><button class="gobig green" id="nxM">${tx('下一个任务','Next mission')}</button><button class="gobig white" id="hmM">${tx('回消防站','Back to station')}</button></div>`);pT.innerHTML='';
+const GOT={done:()=>1,drive:()=>M.clean,water:()=>M.full,pat:()=>M.pat,ext:()=>!M.wrong};
+function missionDone(){const m=M.m,id=M.id,b=F.bget(id),first=F.sticker(id),had=S.bd[id],r=F.missionStars(id,b.goals.map(g=>GOT[g]()?1:0));F.addStars(3);SFX.win();F.confetti();
+ page(`<div class="bigart sm">${F.ff(true,'grin')}</div><h2>${tx('任务完成！','Mission complete!')}</h2><p>${tx(m.ty[0],m.ty[1])}</p>${F.goalRow(b,r.now,r.fresh)}<div class="gain">+3 ★${first?' · '+esc(L('新贴纸！','New sticker!')):''}</div><div class="row"><button class="gobig green" id="nxM">${tx('下一个任务','Next mission')}</button><button class="gobig white" id="hmM">${tx('回消防站','Back to station')}</button></div>`);pT.innerHTML='';
+ r.fresh.forEach((x,i)=>{if(x)F.tone(660+i*220,0.25,'triangle',0.9+i*0.45,0.14)});
  say('任务完成！','Mission complete!');say(m.ty[0],m.ty[1],true);if(first)say('你得到了一张新贴纸！','You got a new sticker!',true);
- $('#nxM').onclick=()=>{SFX.tap();mission()};$('#hmM').onclick=()=>{SFX.tap();close()}}
-function reward(){const k=M.free,first=F.sticker(k);F.addStars(1);SFX.win();F.confetti();
- page(`<div class="bigart">${F.ff(true,'grin')}</div><h2>${tx('太棒了！','Awesome!')}</h2><div class="gain">+1 ★${first?' · '+esc(L('新贴纸！','New sticker!')):''}</div><div class="row"><button class="gobig green" id="agM">${tx('再玩一次','Play again')}</button><button class="gobig white" id="hmM">${tx('回消防站','Back to station')}</button></div>`);pT.innerHTML='';
- say('太棒了！','Awesome!');if(first)say('你得到了一张新贴纸！','You got a new sticker!',true);
- $('#agM').onclick=()=>{SFX.tap();free(k)};$('#hmM').onclick=()=>{SFX.tap();close()}}
+ F.bcheck();if(S.bd[id]){if(!had)F.cue(()=>{if(M&&M.m===m&&!pP.hidden)F.celebrate()})}else{const miss=b.goals.find((g,i)=>!r.now[i]);if(miss)say(...F.GOAL[miss].next,true)}
+ leave(()=>mission())}
+/* the two buttons at the end; a badge that has not been celebrated yet comes first */
+function leave(again){const go=fn=>()=>{SFX.tap();F.hush();F.celebrate(fn)};$('#nxM').onclick=go(again);$('#hmM').onclick=go(close)}
+const SKILL={drive:'driver',hose:'fires',ladder:'rescue'};
+function reward(){const k=M.free,first=F.sticker(k),b=SKILL[k]&&F.bget(SKILL[k]);F.addStars(1);SFX.win();F.confetti();
+ page(`<div class="bigart sm">${F.ff(true,'grin')}</div><h2>${tx('太棒了！','Awesome!')}</h2>${b?`<div class="skill"><div class="${S.bd[b.id]?'':'mdoff'}">${F.medal(b)}</div><div>${F.pips(F.bpips(b))}<b>${F.bcount(b)} / ${b.need}</b></div></div>`:''}<div class="gain">+1 ★${first?' · '+esc(L('新贴纸！','New sticker!')):''}</div><div class="row"><button class="gobig green" id="nxM">${tx('再玩一次','Play again')}</button><button class="gobig white" id="hmM">${tx('回消防站','Back to station')}</button></div>`);pT.innerHTML='';
+ say('太棒了！','Awesome!');if(first)say('你得到了一张新贴纸！','You got a new sticker!',true);const m=M;if(F.bcheck())F.cue(()=>{if(M===m&&!pP.hidden)F.celebrate()});
+ leave(()=>free(k))}
 
 window.GAMES={mission,free,close,_:()=>({G,M,W,H})};
 })();
